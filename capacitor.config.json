@@ -1,0 +1,9 @@
+{
+  "appId": "id.ruangfinansial.app",
+  "appName": "Ruang Finansial",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#101010"
+  }
+}

@@ -22,7 +22,7 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Generate premium app icon
+      - name: Add Gmail notification listener\n        run: python3 scripts/patch-android-notifications.py\n      - name: Generate premium app icon
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick

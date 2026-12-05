@@ -33,6 +33,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.provider.Settings;
 import com.getcapacitor.*;
+import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONArray;
 @CapacitorPlugin(name = "GmailNotification")
 public class GmailNotificationPlugin extends Plugin {

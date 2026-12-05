@@ -518,7 +518,7 @@ label,.amount small,.barhead span:first-child,.txmain b,.txmain small,.txamount{
 <button type="button" class="hero-tool" id="quickSummary" aria-label="Lihat persentase ringkasan" title="Persentase ringkasan"><span>◔</span><small>Ringkasan</small></button><button type="button" class="hero-tool" id="gmailQuick" aria-label="Hubungkan Gmail Livin" title="Hubungkan Gmail Livin"><span>✉</span><small>Gmail</small></button>
 <button type="button" class="hero-tool" id="historyToggle" aria-label="Buka riwayat transaksi" title="Riwayat transaksi" aria-expanded="false"><span>▤</span><small>Riwayat</small><span id="historyChevron" hidden>＋</span></button>
 </div><div id="heroToolStatus" role="status" aria-live="polite" hidden></div></section>
-<section id="gmailPanel" class="card" style="margin:0 0 20px;padding:18px 20px;border:1px solid #d9b96b55" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font:700 14px Manrope;color:var(--ink)">Sinkronisasi Gmail · Livin’</div><div id="gmailState" style="font-size:12px;color:var(--muted);margin-top:4px">Memeriksa koneksi Gmail…</div></div><span id="gmailBadge" style="font-size:10px;border:1px solid #b99a5b55;border-radius:20px;padding:5px 9px;color:#b58b39">PRIBADI</span></div><p style="font-size:11px;color:var(--muted);margin:12px 0">Fitur pribadi. Aplikasi hanya memproses email dari noreply.livin@bankmandiri.co.id dengan subjek notifikasi pembayaran. Izin Google Gmail read-only secara teknis tetap dapat membaca kotak surat; jangan hubungkan akun jika tidak setuju dengan cakupan izin tersebut.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="save" id="gmailConnect" style="width:auto;margin:0;padding:10px 14px">Hubungkan Gmail</button><button class="save" id="gmailSync" style="width:auto;margin:0;padding:10px 14px" hidden>Sinkronkan sekarang</button><button class="linkbtn" id="gmailDisconnect" hidden>Putuskan koneksi</button></div><div id="gmailMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:10px"></div></section>
+<section id="gmailPanel" class="card" style="margin:0 0 20px;padding:18px 20px;border:1px solid #d9b96b55" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font:700 14px Manrope;color:var(--ink)">Notifikasi Gmail · Livin’</div><div id="gmailState" style="font-size:12px;color:var(--muted);margin-top:4px">Memeriksa izin notifikasi Android…</div></div><span id="gmailBadge" style="font-size:10px;border:1px solid #b99a5b55;border-radius:20px;padding:5px 9px;color:#b58b39">PRIBADI</span></div><p style="font-size:11px;color:var(--muted);margin:12px 0">Tanpa OAuth dan tanpa membaca kotak masuk. Android hanya meneruskan teks notifikasi Gmail yang cocok dengan Livin’/Mandiri. Aktifkan pratinjau isi notifikasi Gmail agar nominal transaksi dapat terbaca. Notifikasi diproses saat Ruang Finansial dibuka kembali.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="save" id="gmailConnect" style="width:auto;margin:0;padding:10px 14px">Aktifkan akses notifikasi</button><button class="save" id="gmailSync" style="width:auto;margin:0;padding:10px 14px">Periksa notifikasi tertunda</button></div><div id="gmailMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:10px"></div></section>
 <div class="layout">
 <section class="card formcard"><div class="cardhead"><h2>Tambah pengeluaran</h2><span class="kicker">INPUT DATA</span></div>
 <section style="margin:0 0 18px;padding:15px;border:1px dashed #b28c4b88;border-radius:12px;background:linear-gradient(135deg,#211d16,#181715)">
@@ -578,7 +578,34 @@ async function api(action, payload={}) {
 }
 function showAuth(message=''){ $('authView').hidden=false;$('app').hidden=true;$('recoveryView').hidden=true;$('authError').textContent=message; }
 function showApp(){ $('authView').hidden=true;$('recoveryView').hidden=true;$('app').hidden=false;$('accountEmail').textContent='Ruang pribadi aktif'; }
-async function enterApp(){showApp();await loadCloud();render();tick();if(window.rfNeedsPasswordSetup)await promptPasswordSetup();if(window.rfNeedsUsernameSetup)await promptUsernameSetup()}
+async function processGmailNotifications(){window.rfProcessGmailNotifications=processGmailNotifications;
+ const plugin=window.Capacitor?.Plugins?.GmailNotification;
+ if(!plugin)return;
+ try{
+  const result=await plugin.getPending(),items=result.items||[],seen=load('rf_gmail_seen',[]),keep=[];
+  let added=0,skipped=0;
+  for(const item of items){
+   const key=String(item.key||'');if(!key||seen.includes(key))continue;
+   const raw=[item.title,item.text,item.subText].filter(Boolean).join(' · ');
+   const lower=raw.toLowerCase();
+   if(/(uang masuk|dana masuk|transfer masuk|kredit masuk|top.?up|saldo bertambah)/i.test(lower)){seen.push(key);skipped++;continue}
+   if(!/(pembayaran|pembelian|transfer keluar|debit|tarik tunai|qris|transaksi berhasil)/i.test(lower)){keep.push(item);continue}
+   const match=raw.match(/(?:rp\.?|idr)\s*([0-9][0-9.,]*)/i);
+   if(!match){keep.push(item);continue}
+   const amount=Number(match[1].replace(/[.,]/g,''));if(!Number.isFinite(amount)||amount<=0){keep.push(item);continue}
+   const d=new Date(Number(item.postedAt)||Date.now());
+   const date=dateStr(d),time=pad(d.getHours())+':'+pad(d.getMinutes());
+   const category=guessCategory(raw)||'Lainnya';
+   await api('add',{amount,category,note:'Otomatis dari notifikasi Gmail Livin · '+raw.slice(0,180),transaction_date:date,transaction_time:time});
+   seen.push(key);added++;
+  }
+  store('rf_gmail_seen',seen.slice(-250));
+  await plugin.clearPending();
+  if(added){await loadCloud();render();toast(added+' transaksi Livin’ dari notifikasi Gmail berhasil dicatat.')}
+  else if(items.length){toast('Notifikasi Gmail diperiksa. '+skipped+' notifikasi masuk dilewati; '+keep.length+' notifikasi belum memiliki detail debit/nominal yang cukup.')}
+ }catch(e){console.warn('Gmail notification processing:',e)}
+}
+async function enterApp(){showApp();await loadCloud();render();tick();if(window.rfNeedsPasswordSetup)await promptPasswordSetup();if(window.rfNeedsUsernameSetup)await promptUsernameSetup();await processGmailNotifications()}
 async function loadCloud(){const data=await api('list');window.rfNeedsPasswordSetup=!!data.password_setup_required;window.rfNeedsUsernameSetup=!!data.username_setup_required;tx=(data.transactions||[]).map(r=>({id:r.id,amt:Number(r.amount),cat:r.category,note:r.note||'',date:r.transaction_date,time:r.transaction_time||''}));}
 async function promptUsernameSetup(){
  if(document.getElementById('rfUsernameSetup'))return;
@@ -823,47 +850,22 @@ const watch=(id)=>{const el=$(id);if(!el||!window.MutationObserver)return;new Mu
 watch('voiceStatus');watch('receiptStatus');watch('receiptExtract');
 $('receiptFile')?.addEventListener('change',()=>{if($('receiptFile').files?.length)show('Bukti dipilih. Sedang menyiapkan pembacaan...')});
 })();
-</script><script id="gmail-livin-private-ui">
+</script><script id="gmail-notification-listener-ui">
 (()=> {
- const SUPABASE_URL="https://pjuabciyppgsmkennozs.supabase.co";
- const SUPABASE_KEY="sb_publishable_kMq-7HwF9n0BVPxxQdLh_w_4YCGj-E2";
- const ENDPOINT=SUPABASE_URL+"/functions/v1/gmail-livin";
- const $=id=>document.getElementById(id);
- const panel=$("gmailPanel"), quick=$("gmailQuick");
+ const $=id=>document.getElementById(id),panel=$("gmailPanel"),quick=$("gmailQuick");
  if(!panel||!quick)return;
- const msg=(s)=>$("gmailMessage").textContent=s;
- const call=async(action)=>{
-  const access_code=localStorage.getItem("rf_access_code")||"";
-  if(!access_code)throw new Error("Ruang pribadi belum terbuka. Masuk kembali terlebih dahulu.");
-  const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action,access_code})});
-  const d=await r.json();if(!r.ok)throw new Error(d.error||"Permintaan Gmail gagal.");return d;
- };
+ const plugin=()=>window.Capacitor?.Plugins?.GmailNotification;
+ const msg=s=>{const el=$("gmailMessage");if(el)el.textContent=s};
  const status=async()=>{
-  try{
-   const d=await call("status");
-   $("gmailState").textContent=d.connected?"Terhubung: "+d.gmail_address+(d.last_sync_at?" · Sinkron terakhir "+new Date(d.last_sync_at).toLocaleString("id-ID"):" · Belum pernah disinkronkan"):"Belum ada akun Gmail yang terhubung.";
-   $("gmailConnect").hidden=!!d.connected;$("gmailSync").hidden=!d.connected;$("gmailDisconnect").hidden=!d.connected;
-   $("gmailBadge").textContent=d.connected?"TERHUBUNG":"PRIBADI";
-  }catch(e){$("gmailState").textContent="Koneksi belum siap: "+e.message}
+  const p=plugin();
+  if(!p){$("gmailState").textContent="Fitur ini tersedia pada APK Android Ruang Finansial terbaru."; $("gmailBadge").textContent="APK ANDROID";return}
+  try{const s=await p.getStatus();$("gmailState").textContent=s.granted?"Akses notifikasi aktif. Notifikasi Livin’ akan diproses saat aplikasi dibuka.":"Akses notifikasi belum diaktifkan."; $("gmailBadge").textContent=s.granted?"AKTIF":"PERLU IZIN";$("gmailConnect").textContent=s.granted?"Buka pengaturan akses notifikasi":"Aktifkan akses notifikasi"}
+  catch(e){$("gmailState").textContent="Tidak dapat memeriksa izin: "+e.message}
  };
  quick.addEventListener("click",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"center"});status()}});
- $("gmailConnect").addEventListener("click",async()=>{
-  const b=$("gmailConnect");b.disabled=true;msg("Menyiapkan koneksi Google…");
-  try{const d=await call("connect");location.href=d.auth_url}catch(e){msg(e.message);b.disabled=false}
- });
- $("gmailSync").addEventListener("click",async()=>{
-  const b=$("gmailSync");b.disabled=true;msg("Memeriksa email notifikasi Livin’…");
-  try{const d=await call("sync");msg("Selesai. "+d.added+" transaksi baru ditambahkan; "+d.skipped+" email dilewati.");await status();setTimeout(()=>location.reload(),1200)}
-  catch(e){msg(e.message)}finally{b.disabled=false}
- });
- $("gmailDisconnect").addEventListener("click",async()=>{
-  if(!confirm("Putuskan koneksi Gmail? Token akses akan dicabut dan dihapus dari Ruang Finansial."))return;
-  try{await call("disconnect");msg("Koneksi Gmail sudah diputus.");await status()}catch(e){msg(e.message)}
- });
- const params=new URLSearchParams(location.search);
- if(params.has("gmail")){panel.hidden=false;const v=params.get("gmail");msg(v==="connected"?"Gmail berhasil dihubungkan. Periksa status lalu lakukan sinkronisasi pertama.":"Proses Google OAuth: "+v);history.replaceState({},document.title,location.pathname);status()}
- const app=$("app");
- if(app&&!app.hidden)status();
+ $("gmailConnect").addEventListener("click",async()=>{const p=plugin();if(!p){msg("Buka fitur ini melalui APK Android terbaru.");return}try{await p.openSettings();msg("Aktifkan Ruang Finansial pada daftar akses notifikasi Android, lalu kembali ke aplikasi.");}catch(e){msg(e.message)}});
+ $("gmailSync").addEventListener("click",async()=>{const p=plugin();if(!p){msg("Fitur ini hanya tersedia pada APK Android.");return}try{const s=await p.getStatus();if(!s.granted){msg("Aktifkan izin akses notifikasi terlebih dahulu.");return}if(window.rfProcessGmailNotifications)await window.rfProcessGmailNotifications();msg("Pemeriksaan notifikasi selesai.");}catch(e){msg(e.message)}});
+ const app=$("app");if(app&&!app.hidden)status();
  if(app&&window.MutationObserver)new MutationObserver(()=>{if(!app.hidden)status()}).observe(app,{attributes:true,attributeFilter:["hidden"]});
 })();
 </script></body></html>

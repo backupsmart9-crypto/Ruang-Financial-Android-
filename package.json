@@ -1,0 +1,17 @@
+{
+  "name": "ruang-finansial-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ruang Finansial Android app",
+  "scripts": {
+    "build": "echo Static web assets ready",
+    "android": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

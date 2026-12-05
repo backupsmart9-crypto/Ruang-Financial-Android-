@@ -866,9 +866,8 @@ $('receiptFile')?.addEventListener('change',()=>{if($('receiptFile').files?.leng
  $("macroGenerate").addEventListener("click",async()=>{
   const btn=$("macroGenerate");btn.disabled=true;msg("Menghubungkan ke server dan membuat token aman…");
   try{
-   if(!accessCode||accessCode.length<30)throw new Error("Sesi ruang pribadi tidak ditemukan. Keluar lalu masuk kembali.");
-   const {data,error}=await db.functions.invoke("personal-space",{body:{action:"create_macro_token",access_code:accessCode}});
-   if(error)throw error;
+   if(typeof window.rfCreateMacroToken!=="function")throw new Error("Fungsi token belum siap. Muat ulang halaman.");
+   const data=await window.rfCreateMacroToken();
    if(!data||data.error)throw new Error(data?.error||"Server tidak mengembalikan token.");
    if(!data.token)throw new Error("Server merespons, tetapi token tidak diterima. Coba muat ulang aplikasi.");
    $("macroToken").value=data.token;$("macroTokenWrap").hidden=false;$("macroCopy").hidden=false;

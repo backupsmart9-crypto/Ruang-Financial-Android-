@@ -488,15 +488,19 @@ label,.amount small,.barhead span:first-child,.txmain b,.txmain small,.txamount{
 <main class="wrap" id="authView" style="max-width:520px;padding-top:8vh">
  <section class="card formcard" style="padding:30px">
   <div class="brand" style="margin-bottom:25px"><div class="logo">R</div><div><b>RUANG FINANSIAL</b><small>PERSONAL FINANCE TRACKER</small></div></div>
-  <label for="createPassword">Buat kata sandi pribadi</label>
+  <label for="createUsername">Buat username</label>
+  <input class="field" id="createUsername" type="text" autocomplete="username" placeholder="4–24 karakter: huruf, angka, titik, _">
+  <label for="createPassword">Buat kata sandi</label>
   <input class="field" id="createPassword" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter">
   <label for="createPassword2">Ulangi kata sandi</label>
   <input class="field" id="createPassword2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi">
-  <button class="save" id="createSpace">Buat ruang pribadi</button>
+  <button class="save" id="createSpace">Buat akun & ruang pribadi</button>
   <div style="height:1px;background:rgba(21,76,125,.25);margin:20px 0"></div>
-  <label for="restoreCode">Sudah punya ruang? Masukkan kata sandi</label>
-  <input class="field" id="restoreCode" type="password" autocomplete="current-password" placeholder="Kata sandi pemulihan (atau kode lama)">
-  <button class="save" id="restoreSpace" style="margin-top:10px">Pulihkan ruang saya</button>
+  <label for="loginUsername">Sudah punya akun? Username</label>
+  <input class="field" id="loginUsername" type="text" autocomplete="username" placeholder="Masukkan username">
+  <label for="restoreCode">Kata sandi</label>
+  <input class="field" id="restoreCode" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi">
+  <button class="save" id="restoreSpace" style="margin-top:10px">Login</button>
   <div id="authError" class="err" role="alert" style="margin-top:12px"></div>
   <div id="newCodePanel" hidden style="margin-top:18px;padding:15px;border:1px solid #b28c4b66;border-radius:10px;background:#211b12">
    <b style="color:#e0bd76">Ruang pribadi berhasil dibuat.</b>
@@ -574,8 +578,13 @@ async function api(action, payload={}) {
 }
 function showAuth(message=''){ $('authView').hidden=false;$('app').hidden=true;$('recoveryView').hidden=true;$('authError').textContent=message; }
 function showApp(){ $('authView').hidden=true;$('recoveryView').hidden=true;$('app').hidden=false;$('accountEmail').textContent='Ruang pribadi aktif'; }
-async function enterApp(){showApp();await loadCloud();render();tick();if(window.rfNeedsPasswordSetup)await promptPasswordSetup()}
-async function loadCloud(){const data=await api('list');window.rfNeedsPasswordSetup=!!data.password_setup_required;tx=(data.transactions||[]).map(r=>({id:r.id,amt:Number(r.amount),cat:r.category,note:r.note||'',date:r.transaction_date,time:r.transaction_time||''}));}
+async function enterApp(){showApp();await loadCloud();render();tick();if(window.rfNeedsPasswordSetup)await promptPasswordSetup();if(window.rfNeedsUsernameSetup)await promptUsernameSetup()}
+async function loadCloud(){const data=await api('list');window.rfNeedsPasswordSetup=!!data.password_setup_required;window.rfNeedsUsernameSetup=!!data.username_setup_required;tx=(data.transactions||[]).map(r=>({id:r.id,amt:Number(r.amount),cat:r.category,note:r.note||'',date:r.transaction_date,time:r.transaction_time||''}));}
+async function promptUsernameSetup(){
+ if(document.getElementById('rfUsernameSetup'))return;
+ document.body.insertAdjacentHTML('beforeend',`<div id="rfUsernameSetup" style="position:fixed;inset:0;z-index:99999;background:rgba(2,10,28,.9);display:grid;place-items:center;padding:18px"><section style="width:min(100%,440px);background:#09285d;border:1px solid #e6bd57;border-radius:20px;padding:24px;color:#fff"><h2 style="margin:0 0 8px">Amankan akun dengan username</h2><p style="color:#d2e2f8;font-size:13px;line-height:1.6">Ruang lama dan transaksi Anda tetap tersimpan. Buat username unik untuk login berikutnya.</p><label style="display:block;margin:12px 0 6px">Username baru</label><input id="rfNewUsername" autocomplete="username" placeholder="4–24 karakter" style="width:100%;padding:13px;border-radius:10px;border:1px solid #d8b65d"><div id="rfUserErr" style="color:#ffd58a;font-size:12px;margin-top:10px"></div><button id="rfSaveUsername" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:linear-gradient(#ffe49a,#efbd48);color:#12345c;font-weight:800">Simpan username</button></section></div>`);
+ document.getElementById('rfSaveUsername').onclick=async()=>{const u=document.getElementById('rfNewUsername').value.trim().toLowerCase(),err=document.getElementById('rfUserErr');if(!/^[a-zA-Z0-9_.]{4,24}$/.test(u)){err.textContent='Username harus 4–24 karakter, hanya huruf, angka, titik, atau garis bawah.';return}try{await api('set_username',{username:u});window.rfNeedsUsernameSetup=false;document.getElementById('rfUsernameSetup').remove();}catch(e){err.textContent=e.message}};
+}
 async function promptPasswordSetup(){
  if(document.getElementById('rfPasswordSetup'))return;
  document.body.insertAdjacentHTML('beforeend',`<div id="rfPasswordSetup" style="position:fixed;inset:0;z-index:99999;background:rgba(2,10,28,.88);display:grid;place-items:center;padding:18px"><section style="width:min(100%,440px);background:#09285d;border:1px solid #e6bd57;border-radius:20px;padding:24px;color:#fff;box-shadow:0 20px 60px #0008"><h2 style="margin:0 0 8px">Buat kata sandi pemulihan</h2><p style="color:#d2e2f8;font-size:13px;line-height:1.6">Ruang lama Anda masih aman. Buat kata sandi agar nanti bisa dipulihkan tanpa kode acak.</p><label style="display:block;margin:12px 0 6px">Kata sandi baru</label><input id="rfNewPass" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" style="width:100%;padding:13px;border-radius:10px;border:1px solid #d8b65d"><label style="display:block;margin:12px 0 6px">Ulangi kata sandi</label><input id="rfNewPass2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi" style="width:100%;padding:13px;border-radius:10px;border:1px solid #d8b65d"><div id="rfPassErr" style="color:#ffd58a;font-size:12px;margin-top:10px"></div><button id="rfSavePass" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:linear-gradient(#ffe49a,#efbd48);color:#12345c;font-weight:800">Simpan kata sandi</button></section></div>`);
@@ -590,30 +599,35 @@ async function promptPasswordSetup(){
  };
 }
 $('createSpace').onclick=async()=>{
- const p=$('createPassword').value,p2=$('createPassword2').value;
+ const username=$('createUsername').value.trim().toLowerCase(),p=$('createPassword').value,p2=$('createPassword2').value;
+ if(!/^[a-zA-Z0-9_.]{4,24}$/.test(username)){$('authError').textContent='Username harus 4–24 karakter, hanya huruf, angka, titik, atau garis bawah.';return}
  if(p.length<8){$('authError').textContent='Kata sandi minimal 8 karakter.';return}
  if(p!==p2){$('authError').textContent='Ulangi kata sandi belum sama.';return}
- const btn=$('createSpace');btn.disabled=true;btn.textContent='Membuat ruang...';
+ const btn=$('createSpace');btn.disabled=true;btn.textContent='Membuat akun...';
  try{
   pendingCode=await derivePasswordKey(p);
-  await api('create',{password_key:pendingCode});
-  accessCode=pendingCode;
-  localStorage.setItem('rf_access_code',accessCode);
-  $('authError').textContent='Ruang berhasil dibuat. Memuat ulang tampilan...';
-  btn.textContent='Memuat...';
-  setTimeout(()=>window.location.reload(),350);
-  return;
- }
- catch(e){const m=String(e.message||'');$('authError').textContent=/sandi tersebut sudah digunakan|kata sandi ini sudah digunakan/i.test(m)?'Sandi ini sudah digunakan pengguna lain. Silakan buat sandi yang berbeda untuk ruang pribadi Anda.':m;pendingCode='';$('createPassword').value='';$('createPassword2').value='';}
- finally{if(!localStorage.getItem('rf_access_code')){btn.disabled=false;btn.textContent='Buat ruang pribadi'}}
+  await api('create',{username,password_key:pendingCode});
+  accessCode=pendingCode;localStorage.setItem('rf_access_code',accessCode);
+  $('authError').textContent='Akun berhasil dibuat. Memuat aplikasi...';btn.textContent='Memuat...';
+  setTimeout(()=>window.location.reload(),350);return;
+ }catch(e){$('authError').textContent=e.message;pendingCode='';}
+ finally{if(!localStorage.getItem('rf_access_code')){btn.disabled=false;btn.textContent='Buat akun & ruang pribadi'}}
 };
 $('continueSpace').onclick=async()=>{if(!pendingCode)return;accessCode=pendingCode;localStorage.setItem('rf_access_code',accessCode);try{await enterApp()}catch(e){localStorage.removeItem('rf_access_code');accessCode='';showAuth(e.message)}};
 $('restoreSpace').onclick=async()=>{
- const input=$('restoreCode').value.trim();if(!input){$('authError').textContent='Masukkan kata sandi pemulihan Anda.';return}
- const btn=$('restoreSpace');btn.disabled=true;btn.textContent='Memulihkan...';
- try{const old=/^[A-Za-z0-9_-]{32}$/.test(input);accessCode=old?input:await derivePasswordKey(input);await enterApp();localStorage.setItem('rf_access_code',accessCode)}
- catch(e){accessCode='';$('authError').textContent='Kata sandi tidak cocok atau ruang tidak ditemukan.'}
- finally{btn.disabled=false;btn.textContent='Pulihkan ruang saya'}
+ const username=$('loginUsername').value.trim().toLowerCase(),input=$('restoreCode').value.trim();
+ if(!username||!input){$('authError').textContent='Masukkan username dan kata sandi.';return}
+ const btn=$('restoreSpace');btn.disabled=true;btn.textContent='Memeriksa akun...';
+ try{
+  const key=await derivePasswordKey(input);
+  const res=await fetch(SUPABASE_URL+'/functions/v1/personal-space',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({action:'login',username,password_key:key})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Username atau kata sandi tidak cocok.');
+  accessCode=key;localStorage.setItem('rf_access_code',accessCode);await enterApp();
+ }catch(e){
+  // Legacy accounts are allowed to restore once with their previous password; they will be asked to choose a username.
+  try{const legacyKey=await derivePasswordKey(input);accessCode=legacyKey;await enterApp();localStorage.setItem('rf_access_code',accessCode);}
+  catch(_){accessCode='';$('authError').textContent='Username atau kata sandi tidak cocok.';}
+ }finally{btn.disabled=false;btn.textContent='Login'}
 };
 $('logout').onclick=()=>{accessCode='';tx=[];localStorage.removeItem('rf_access_code');showAuth('Ruang pribadi ditutup dari perangkat ini. Kode pemulihan tetap diperlukan untuk membukanya kembali.')};
 

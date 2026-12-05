@@ -625,7 +625,7 @@ $('restoreSpace').onclick=async()=>{
   accessCode=key;localStorage.setItem('rf_access_code',accessCode);await enterApp();
  }catch(e){
   // Legacy accounts are allowed to restore once with their previous password; they will be asked to choose a username.
-  try{const legacyKey=await derivePasswordKey(input);accessCode=legacyKey;await enterApp();localStorage.setItem('rf_access_code',accessCode);}
+  try{const legacyKey=/^[A-Za-z0-9_-]{32}$/.test(input)?input:await derivePasswordKey(input);const legacyRes=await fetch(SUPABASE_URL+'/functions/v1/personal-space',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({action:'legacy_login',access_code:legacyKey})});const legacyData=await legacyRes.json();if(!legacyRes.ok)throw new Error(legacyData.error||'Login lama tidak valid.');accessCode=legacyKey;localStorage.setItem('rf_access_code',accessCode);await enterApp();}
   catch(_){accessCode='';$('authError').textContent='Username atau kata sandi tidak cocok.';}
  }finally{btn.disabled=false;btn.textContent='Login'}
 };

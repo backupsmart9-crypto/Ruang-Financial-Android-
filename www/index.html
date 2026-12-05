@@ -518,7 +518,13 @@ label,.amount small,.barhead span:first-child,.txmain b,.txmain small,.txamount{
 <button type="button" class="hero-tool" id="quickSummary" aria-label="Lihat persentase ringkasan" title="Persentase ringkasan"><span>◔</span><small>Ringkasan</small></button><button type="button" class="hero-tool" id="gmailQuick" aria-label="Hubungkan Gmail Livin" title="Hubungkan Gmail Livin"><span>✉</span><small>Gmail</small></button>
 <button type="button" class="hero-tool" id="historyToggle" aria-label="Buka riwayat transaksi" title="Riwayat transaksi" aria-expanded="false"><span>▤</span><small>Riwayat</small><span id="historyChevron" hidden>＋</span></button>
 </div><div id="heroToolStatus" role="status" aria-live="polite" hidden></div></section>
-<section id="gmailPanel" class="card" style="margin:0 0 20px;padding:18px 20px;border:1px solid #d9b96b55" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font:700 14px Manrope;color:var(--ink)">Notifikasi Gmail · Livin’</div><div id="gmailState" style="font-size:12px;color:var(--muted);margin-top:4px">Memeriksa izin notifikasi Android…</div></div><span id="gmailBadge" style="font-size:10px;border:1px solid #b99a5b55;border-radius:20px;padding:5px 9px;color:#b58b39">PRIBADI</span></div><p style="font-size:11px;color:var(--muted);margin:12px 0">Tanpa OAuth dan tanpa membaca kotak masuk. Android hanya meneruskan teks notifikasi Gmail yang cocok dengan Livin’/Mandiri. Aktifkan pratinjau isi notifikasi Gmail agar nominal transaksi dapat terbaca. Notifikasi diproses saat Ruang Finansial dibuka kembali.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="save" id="gmailConnect" style="width:auto;margin:0;padding:10px 14px">Aktifkan akses notifikasi</button><button class="save" id="gmailSync" style="width:auto;margin:0;padding:10px 14px">Periksa notifikasi tertunda</button></div><div id="gmailMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:10px"></div></section>
+<section id="gmailPanel" class="card" style="margin:0 0 20px;padding:18px 20px;border:1px solid #d9b96b55" hidden>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font:700 14px Manrope;color:var(--ink)">Otomatisasi Gmail · Livin’</div><div id="gmailState" style="font-size:12px;color:var(--muted);margin-top:4px">Hubungkan MacroDroid untuk meneruskan notifikasi transaksi.</div></div><span id="gmailBadge" style="font-size:10px;border:1px solid #b99a5b55;border-radius:20px;padding:5px 9px;color:#b58b39">PRIBADI</span></div>
+<p style="font-size:11px;color:var(--muted);margin:12px 0">Ruang Finansial tidak lagi meminta izin pembaca notifikasi. MacroDroid yang dipasang dari Play Store akan memantau notifikasi Gmail dan mengirim hanya notifikasi Livin’/Mandiri ke ruang pribadimu. Tidak memakai OAuth Google dan tidak membaca kotak masuk. MacroDroid tetap memerlukan izin akses notifikasi Android.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="save" id="macroGenerate" style="width:auto;margin:0;padding:10px 14px">Buat token perangkat</button><button class="save" id="macroCopy" style="width:auto;margin:0;padding:10px 14px" hidden>Salin token</button></div>
+<div id="macroTokenWrap" hidden style="margin-top:12px"><label for="macroToken">Token rahasia perangkat (jangan dibagikan)</label><textarea id="macroToken" class="field" rows="3" readonly style="font-size:11px;overflow-wrap:anywhere"></textarea><p style="font-size:10px;color:var(--muted)">Token ini hanya untuk MacroDroid di HP-mu. Jika membuat token baru, token sebelumnya otomatis tidak berlaku.</p></div>
+<div id="gmailMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:10px"></div>
+<div style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.7"><b>Langkah berikutnya:</b><br>1. Pasang MacroDroid dari Play Store.<br>2. Buat pemicu notifikasi dari aplikasi Gmail.<br>3. Tambahkan filter kata Livin’/Mandiri.<br>4. Tambahkan aksi HTTP POST ke Ruang Finansial memakai token di atas.</div></section>
 <div class="layout">
 <section class="card formcard"><div class="cardhead"><h2>Tambah pengeluaran</h2><span class="kicker">INPUT DATA</span></div>
 <section style="margin:0 0 18px;padding:15px;border:1px dashed #b28c4b88;border-radius:12px;background:linear-gradient(135deg,#211d16,#181715)">
@@ -576,6 +582,7 @@ async function api(action, payload={}) {
  if(!response.ok) throw new Error(data.error||'Permintaan gagal.');
  return data;
 }
+window.rfCreateMacroToken=async()=>api('create_macro_token');
 function showAuth(message=''){ $('authView').hidden=false;$('app').hidden=true;$('recoveryView').hidden=true;$('authError').textContent=message; }
 function showApp(){ $('authView').hidden=true;$('recoveryView').hidden=true;$('app').hidden=false;$('accountEmail').textContent='Ruang pribadi aktif'; }
 async function processGmailNotifications(){window.rfProcessGmailNotifications=processGmailNotifications;
@@ -850,22 +857,22 @@ const watch=(id)=>{const el=$(id);if(!el||!window.MutationObserver)return;new Mu
 watch('voiceStatus');watch('receiptStatus');watch('receiptExtract');
 $('receiptFile')?.addEventListener('change',()=>{if($('receiptFile').files?.length)show('Bukti dipilih. Sedang menyiapkan pembacaan...')});
 })();
-</script><script id="gmail-notification-listener-ui">
+</script><script id="macrodroid-notification-bridge-ui">
 (()=> {
  const $=id=>document.getElementById(id),panel=$("gmailPanel"),quick=$("gmailQuick");
  if(!panel||!quick)return;
- const plugin=()=>window.Capacitor?.Plugins?.GmailNotification;
  const msg=s=>{const el=$("gmailMessage");if(el)el.textContent=s};
- const status=async()=>{
-  const p=plugin();
-  if(!p){$("gmailState").textContent="Fitur ini tersedia pada APK Android Ruang Finansial terbaru."; $("gmailBadge").textContent="APK ANDROID";return}
-  try{const s=await p.getStatus();$("gmailState").textContent=s.granted?"Akses notifikasi aktif. Notifikasi Livin’ akan diproses saat aplikasi dibuka.":"Akses notifikasi belum diaktifkan."; $("gmailBadge").textContent=s.granted?"AKTIF":"PERLU IZIN";$("gmailConnect").textContent=s.granted?"Buka pengaturan akses notifikasi":"Aktifkan akses notifikasi"}
-  catch(e){$("gmailState").textContent="Tidak dapat memeriksa izin: "+e.message}
- };
- quick.addEventListener("click",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"center"});status()}});
- $("gmailConnect").addEventListener("click",async()=>{const p=plugin();if(!p){msg("Buka fitur ini melalui APK Android terbaru.");return}try{await p.openSettings();msg("Aktifkan Ruang Finansial pada daftar akses notifikasi Android, lalu kembali ke aplikasi.");}catch(e){msg(e.message)}});
- $("gmailSync").addEventListener("click",async()=>{const p=plugin();if(!p){msg("Fitur ini hanya tersedia pada APK Android.");return}try{const s=await p.getStatus();if(!s.granted){msg("Aktifkan izin akses notifikasi terlebih dahulu.");return}if(window.rfProcessGmailNotifications)await window.rfProcessGmailNotifications();msg("Pemeriksaan notifikasi selesai.");}catch(e){msg(e.message)}});
- const app=$("app");if(app&&!app.hidden)status();
- if(app&&window.MutationObserver)new MutationObserver(()=>{if(!app.hidden)status()}).observe(app,{attributes:true,attributeFilter:["hidden"]});
+ quick.addEventListener("click",()=>{panel.hidden=!panel.hidden;if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"center"})});
+ $("macroGenerate").addEventListener("click",async()=>{
+  const btn=$("macroGenerate");btn.disabled=true;msg("Membuat token perangkat yang aman…");
+  try{const result=await window.rfCreateMacroToken();$("macroToken").value=result.token;$("macroTokenWrap").hidden=false;$("macroCopy").hidden=false;msg("Token berhasil dibuat. Simpan token ini di MacroDroid pada HP-mu.");}
+  catch(e){msg("Tidak berhasil membuat token: "+e.message)}
+  finally{btn.disabled=false}
+ });
+ $("macroCopy").addEventListener("click",async()=>{
+  const value=$("macroToken").value;
+  try{await navigator.clipboard.writeText(value);msg("Token berhasil disalin. Jangan kirim token ini ke orang lain.");}
+  catch(e){$("macroToken").focus();$("macroToken").select();msg("Pilih token di atas lalu salin secara manual.")}
+ });
 })();
 </script></body></html>

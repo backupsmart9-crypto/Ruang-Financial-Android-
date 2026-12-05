@@ -1,0 +1,855 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><meta name="description" content="Catat dan kelola pengeluaran pribadi dengan akun dan laporan."><title>Ruang Finansial — Personal Finance Tracker</title><style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#17232f;--muted:#788592;--line:#e7ebef;--navy:#142b3b;--navy2:#1b3b4e;--green:#167c61;--green2:#e8f4ef;--gold:#c49a54;--red:#c65d5d;--shadow:0 10px 28px rgba(23,42,58,.07),0 2px 6px rgba(23,42,58,.035);--shadow-hover:0 16px 36px rgba(23,42,58,.11),0 3px 9px rgba(23,42,58,.05)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'DM Sans',sans-serif}.wrap{width:min(1160px,calc(100% - 48px));margin:auto;padding:27px 0 46px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#1e8067,#115943);display:grid;place-items:center;color:#fff;font:800 20px Manrope;box-shadow:0 5px 12px #167c6138}.brand b{display:block;font:800 14px Manrope;letter-spacing:.11em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em}.status{display:flex;align-items:center;gap:8px;color:#60717d;font-size:12px;background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:99px;box-shadow:0 2px 5px #172b3b08}.status i{width:7px;height:7px;border-radius:50%;background:#269b78}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#122c3d 0%,#1b4052 65%,#20534e 100%);border-radius:19px;padding:29px 34px;color:#fff;box-shadow:0 13px 28px rgba(17,43,58,.18);margin-bottom:22px}.hero:before{content:"";position:absolute;z-index:-1;width:370px;height:370px;right:-100px;top:-235px;border:1px solid #ffffff19;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}.hero:after{content:"";position:absolute;z-index:-1;right:45px;bottom:-95px;width:230px;height:160px;border-radius:50%;background:#75c5a51b;filter:blur(35px)}.eyebrow{font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:#a7d6c4;font-weight:700;margin-bottom:8px}.hero h1{font:800 clamp(24px,3vw,34px)/1.2 Manrope;letter-spacing:-.035em;margin:0 0 8px}.hero p{margin:0;color:#c7d6dd;font-size:13px;max-width:560px}.hero-note{position:absolute;right:34px;bottom:26px;color:#b5d5cb;font-size:11px;letter-spacing:.04em}
+.layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(350px,.98fr);gap:20px;align-items:start}.right{display:grid;gap:20px}.card{background:var(--paper);border:1px solid #e7ebef;border-radius:16px;box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}.card:hover{box-shadow:var(--shadow-hover)}.formcard,.summary,.history{padding:22px}.cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}.cardhead h2{font:700 15px Manrope;margin:0}.kicker{font-size:10px;color:#9aa5ae;letter-spacing:.12em;font-weight:700}
+.amount{border:1px solid #d9e9e2;background:linear-gradient(145deg,#f4faf7,#edf6f2);border-radius:13px;padding:16px 17px;margin-bottom:18px;box-shadow:inset 0 1px 2px #fff}.amount small{display:block;color:#71827c;font-size:11px;margin-bottom:5px}.amountrow{display:flex;align-items:center;gap:10px}.currency{font:700 18px Manrope;color:var(--green)}#amt{width:100%;border:0;outline:0;background:transparent;color:#193b31;font:800 31px Manrope;letter-spacing:-.04em;min-width:0}#amt::placeholder{color:#b2c2bb}
+label{display:block;font-size:11px;font-weight:700;color:#53616d;margin:15px 0 7px}.field,.pick{width:100%;padding:11px 13px;border:1px solid #dfe5e9;border-radius:9px;background:#fff;color:var(--ink);font:500 13px 'DM Sans';outline:none;transition:border .18s,box-shadow .18s}.field:focus,.pick:focus{border-color:#62a78e;box-shadow:0 0 0 3px #167c6114}.field::placeholder{color:#aab3bb}.pick{display:flex;justify-content:space-between;align-items:center;text-align:left;cursor:pointer}.pick:hover{border-color:#8db9a8}.chev{width:7px;height:7px;border-right:1.6px solid #668176;border-bottom:1.6px solid #668176;transform:rotate(45deg);margin:0 3px 4px 12px}.pick[aria-expanded=true] .chev{transform:rotate(225deg);margin-top:7px}.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px;padding:9px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 24px #182b3b14}.cats[hidden]{display:none}.cats button{border:1px solid #e9edef;border-radius:8px;background:#f9fbfa;color:#42515d;padding:9px 10px;text-align:left;font:500 11px 'DM Sans';cursor:pointer}.cats button:hover,.cats button[aria-pressed=true]{background:var(--green2);border-color:#a9cdbd;color:#17664f}
+.notehelp{font-size:10px;color:#929da5;margin-top:5px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}.datetime{display:flex;justify-content:space-between;align-items:center;margin-top:17px}.datetime span{font-size:11px;color:#87939c}.linkbtn{border:0;background:none;color:var(--green);font:700 11px 'DM Sans';cursor:pointer;padding:3px}.save{width:100%;border:0;border-radius:10px;background:linear-gradient(180deg,#218667,#176c54);color:#fff;font:700 13px Manrope;padding:13px;margin-top:19px;cursor:pointer;box-shadow:0 5px 12px #167c6130,inset 0 1px #ffffff30;transition:transform .15s,box-shadow .15s}.save:hover{transform:translateY(-1px);box-shadow:0 8px 17px #167c613b}.save:active{transform:translateY(0)}.err{min-height:15px;color:var(--red);font-size:11px;margin-top:7px}
+.summarytop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.summarytop h2,.history h2{font:700 15px Manrope;margin:0}.tabs{display:flex;gap:3px;padding:3px;background:#f1f4f5;border:1px solid #e9edef;border-radius:8px}.tabs button{border:0;border-radius:6px;padding:6px 9px;background:transparent;color:#77838c;font:600 10px 'DM Sans';cursor:pointer}.tabs button[aria-pressed=true]{background:#fff;color:#17664f;box-shadow:0 1px 4px #172b3b17}
+.total-label{font-size:11px;color:#87939c}.total{font:800 29px Manrope;letter-spacing:-.04em;margin:3px 0;color:#183d33}.count{font-size:10px;color:#929da5;margin:0}.rule{height:1px;background:#edf0f2;margin:16px 0}.bars{display:grid;gap:12px}.barhead{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:5px}.barhead span:first-child{font-weight:600;color:#44525d}.barhead span:last-child{color:#85919a;text-align:right}.track{height:6px;border-radius:20px;background:#edf1ef;overflow:hidden;box-shadow:inset 0 1px 2px #162e2410}.track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#176e55,#63ad8e)}.empty{padding:16px 0;color:#9aa4ac;font-size:11px;text-align:center}
+.historyhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.historyhead span{font-size:10px;color:#929da5}.tx{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eff1f3}.txicon{width:34px;height:34px;border-radius:10px;background:#edf5f1;color:#26785e;display:grid;place-items:center;font:700 14px Manrope;flex-shrink:0}.txmain{min-width:0;flex:1}.txmain b{display:block;font-size:11px;font-weight:700;color:#33424e}.txmain small{display:block;font-size:10px;color:#919ca5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txamount{font:700 11px Manrope;color:#30443e;white-space:nowrap}.del{border:0;background:transparent;color:#a8b0b7;font-size:17px;cursor:pointer;padding:4px}.del:hover{color:var(--red)}
+footer{text-align:center;color:#9aa4ac;font-size:10px;margin-top:22px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;display:flex;gap:16px;align-items:center;padding:11px 15px;background:#183b32;color:#fff;border:1px solid #ffffff20;border-radius:10px;box-shadow:0 12px 28px #142b3b30;font-size:11px;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast button{border:0;background:none;color:#b7e4d0;font:700 11px 'DM Sans';cursor:pointer}[hidden]{display:none!important}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.right{grid-template-columns:1fr 1fr}.hero-note{display:none}}@media(max-width:580px){.wrap{width:calc(100% - 26px);padding-top:17px}.brand small{display:none}.hero{padding:24px 22px;border-radius:15px}.hero h1{font-size:25px}.right{grid-template-columns:1fr}.formcard,.summary,.history{padding:17px}.summarytop{align-items:flex-start;flex-direction:column}.tabs{width:100%}.tabs button{flex:1}.status{font-size:10px;padding:7px 9px}#amt{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+:root{--bg:#171916;--paper:rgba(247,244,237,.97);--ink:#242820;--muted:#77786f;--line:#dfdbd0;--navy:#252820;--navy2:#34382e;--green:#426b55;--green2:#e8eee7;--gold:#b79a68;--red:#b85e54;--shadow:0 18px 45px rgba(0,0,0,.22),0 3px 10px rgba(0,0,0,.12);--shadow-hover:0 23px 55px rgba(0,0,0,.28),0 5px 14px rgba(0,0,0,.15)}
+body{background:#171916;color:#f3f0e8}
+.video-bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#171916}
+.video-bg video{width:100%;height:100%;object-fit:cover;opacity:.28;filter:saturate(.48) sepia(.13) brightness(.62)}
+.video-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,rgba(18,20,17,.91),rgba(25,27,22,.78) 52%,rgba(17,19,16,.91)),linear-gradient(0deg,rgba(17,19,16,.74),transparent 70%)}
+.wrap{position:relative;z-index:1}
+.brand b{color:#f0ece2}.brand small{color:#b0ad9f}
+.logo{background:linear-gradient(145deg,#c8b184,#8d7449);color:#25251e;box-shadow:0 7px 18px #0005}
+.status{background:rgba(245,241,231,.09);border:1px solid rgba(230,219,192,.19);color:#ded8c8;box-shadow:0 5px 18px #0002;backdrop-filter:blur(12px)}
+.status i{background:#a8b99b;box-shadow:0 0 9px #a8b99b80}
+.hero{background:linear-gradient(110deg,rgba(31,35,29,.94),rgba(48,52,42,.91) 65%,rgba(55,59,46,.9));border:1px solid rgba(207,185,139,.24);box-shadow:0 20px 45px #0005;backdrop-filter:blur(12px)}
+.hero:before{border-color:#d5c49a20;box-shadow:0 0 0 35px #d5c49a09,0 0 0 70px #d5c49a06}
+.hero:after{background:#b79a6819}
+.eyebrow{color:#c8b184}.hero p{color:#d0cec3}.hero-note{color:#c7b68f}
+.card{background:var(--paper);border:1px solid rgba(255,255,255,.52);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.card:hover{box-shadow:var(--shadow-hover)}
+.cardhead h2,.summarytop h2,.history h2{color:#282d25}
+.kicker{color:#9b927e}
+.amount{border:1px solid #d9d0bd;background:linear-gradient(145deg,#f7f3e9,#eee9dc);box-shadow:inset 0 1px 0 #fff9,0 4px 12px #7c6b4b0c}
+.amount small{color:#817966}.currency{color:#55765c}#amt{color:#293b2e}#amt::placeholder{color:#b6b09f}
+label{color:#55574e}.field,.pick{border:1px solid #d9d7cd;background:#fffefa;color:#292d26}
+.field:focus,.pick:focus{border-color:#8c9c7b;box-shadow:0 0 0 3px #62795718}
+.field::placeholder{color:#aaa99e}.pick:hover{border-color:#a9aa96}
+.chev{border-color:#68735e}.cats{background:#fbfaf5;border-color:#ddd9cd;box-shadow:0 15px 30px #16191228}
+.cats button{background:#f6f4ed;border-color:#e5e1d7;color:#505348}
+.cats button:hover,.cats button[aria-pressed=true]{background:#e8eee6;border-color:#9cab91;color:#3d6248}
+.notehelp,.datetime span{color:#898779}.linkbtn{color:#55765c}
+.save{background:linear-gradient(180deg,#607b60,#3e6048);box-shadow:0 7px 17px #405c4538,inset 0 1px #ffffff35;color:#fffdf6}
+.save:hover{box-shadow:0 10px 22px #405c4545}
+.summarytop h2,.historyhead h2{color:#292d26}
+.tabs{background:#e9e7df;border-color:#e2dfd5}.tabs button{color:#77796e}
+.tabs button[aria-pressed=true]{background:#fffdf7;color:#45654c;box-shadow:0 2px 6px #26291d1a}
+.total-label,.count,.historyhead span{color:#89877b}.total{color:#405f48}
+.rule{background:#e6e2d8}.barhead span:first-child{color:#4a4d43}.barhead span:last-child{color:#858477}
+.track{background:#e5e5dc;box-shadow:inset 0 1px 2px #4b4a3e18}.track i{background:linear-gradient(90deg,#536e50,#9eaa83)}
+.tx{border-top-color:#e9e6dc}.txicon{background:#e8eee6;color:#4d6d50}.txmain b{color:#373d34}.txmain small{color:#8b8b80}.txamount{color:#3c4c3e}.del{color:#a7a396}.del:hover{color:#ad5d50}
+.empty{color:#969386}footer{color:#c1bcad}
+.toast{background:#30382e;border:1px solid #c5b18455;box-shadow:0 15px 35px #0006}.toast button{color:#d9c69b}
+@media(max-width:580px){.video-bg video{opacity:.19}}
+@media(prefers-reduced-motion:reduce){.video-bg video{display:none}}
+</style>
+<style>
+:root{--bg:#101010;--paper:rgba(25,25,25,.96);--ink:#eee8dc;--muted:#aaa397;--line:#39352e;--navy:#171717;--navy2:#24211c;--green:#c7a15d;--green2:#332b1e;--gold:#d0ad70;--red:#d1786b;--shadow:0 18px 48px rgba(0,0,0,.42),0 3px 12px rgba(0,0,0,.25);--shadow-hover:0 24px 58px rgba(0,0,0,.52),0 5px 16px rgba(0,0,0,.3)}
+body{background:#101010;color:#eee8dc}
+.brand b{color:#f1e7d4}.brand small{color:#a99c83}
+.logo{background:linear-gradient(145deg,#e0bf7b,#9b7439);color:#17130d;box-shadow:0 7px 20px #0008}
+.status{background:rgba(20,20,20,.72);border:1px solid #80683e66;color:#d9c9a9}
+.status i{background:#d1aa63;box-shadow:0 0 10px #d1aa6380}
+.hero{background:linear-gradient(110deg,rgba(12,12,12,.96),rgba(30,27,22,.94) 65%,rgba(42,33,21,.92));border:1px solid #b28c4b55;box-shadow:0 20px 48px #0009}
+.hero:before{border-color:#d5b16c28;box-shadow:0 0 0 35px #d5b16c0b,0 0 0 70px #d5b16c07}
+.hero:after{background:#c49b5818}
+.eyebrow,.hero-note{color:#d4b574}.hero p{color:#d0c8b9}
+.card{background:var(--paper);border:1px solid #8c744433;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.cardhead h2,.summarytop h2,.history h2,.historyhead h2{color:#eee5d5}
+.kicker{color:#b09a70}
+.amount{border:1px solid #94774766;background:linear-gradient(145deg,#211e18,#181715);box-shadow:inset 0 1px 0 #ffffff0b,0 4px 12px #0005}
+.amount small{color:#b6a98f}.currency{color:#d0ad70}#amt{color:#f1e5cc}#amt::placeholder{color:#756b59}
+label{color:#d0c5b0}.field,.pick{border:1px solid #514735;background:#171614;color:#eee5d5}
+.field:focus,.pick:focus{border-color:#c49b58;box-shadow:0 0 0 3px #c49b5825}
+.field::placeholder{color:#80796d}.pick:hover{border-color:#b28d50}
+.chev{border-color:#c2a66f}.cats{background:#191815;border:1px solid #55462d;box-shadow:0 15px 30px #0009}
+.cats button{background:#24211b;border:1px solid #49402f;color:#d8cbb2}
+.cats button:hover,.cats button[aria-pressed=true]{background:#3a2e1b;border-color:#c49b58;color:#f0d49b}
+.notehelp,.datetime span{color:#a99f8d}.linkbtn{color:#d2ad69}
+.save{background:linear-gradient(180deg,#d7b36f,#a47b3e);color:#17130d;box-shadow:0 7px 18px #0007,inset 0 1px #fff5}
+.save:hover{box-shadow:0 10px 24px #0009}
+.tabs{background:#211f1b;border:1px solid #40382b}.tabs button{color:#a99f8d}
+.tabs button[aria-pressed=true]{background:#c6a15e;color:#17130d;box-shadow:0 1px 5px #0008}
+.total-label,.count,.historyhead span{color:#a99f8d}.total{color:#e4c17e}
+.rule{background:#3a352b}.barhead span:first-child{color:#e1d6c3}.barhead span:last-child{color:#b1a58e}
+.track{background:#343027;box-shadow:inset 0 1px 2px #0008}.track i{background:linear-gradient(90deg,#94703a,#e0bd76)}
+.empty{color:#a49a87}
+.tx{border-top:1px solid #38332a}.txicon{background:#332a1c;color:#dfbd79}
+.txmain b{color:#e9dfce}.txmain small{color:#a99f8d}.txamount{color:#e0c17f}
+.del{color:#948a79}.del:hover{color:#e18b7d}
+footer{color:#9d927e}.toast{background:#211b12;border:1px solid #9b784744;color:#f1e4cb}.toast button{color:#e0bd76}
+@media(prefers-reduced-motion:reduce){.video-bg video{display:none}}
+</style>
+<style>
+html,body{min-height:100%;background:transparent!important}
+body{background:transparent!important}
+.video-bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#101010;pointer-events:none}
+.video-bg video{display:block;width:100%;height:100%;object-fit:cover;opacity:.62!important;filter:brightness(.78) saturate(.72) contrast(1.05)!important}
+.video-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(10,10,10,.60),rgba(13,13,13,.43) 52%,rgba(10,10,10,.62)),linear-gradient(0deg,rgba(10,10,10,.48),rgba(10,10,10,.12) 70%)!important}
+.wrap{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.video-bg video{display:none!important}}
+</style><style>#authView .card{background:rgba(25,25,25,.96)}#authView .tabs{display:flex;gap:4px;padding:4px;background:#211f1b;border:1px solid #40382b;border-radius:8px}#authView .tabs button{flex:1;padding:9px;border:0;border-radius:6px;background:transparent;color:#aaa397;font:600 11px "DM Sans";cursor:pointer}#authView .tabs button[aria-pressed=true]{background:#c6a15e;color:#17130d}#authView .field{margin-bottom:2px}#authView .save{margin-top:14px}button:disabled{opacity:.6;cursor:wait}</style>
+<style id="livin-inspired-refresh">
+:root{
+ --bg:#071a3b;--paper:rgba(239,246,255,.97);--ink:#10264b;--muted:#667b9b;--line:#cbdcf3;
+ --navy:#09285d;--navy2:#124a91;--green:#1455a0;--green2:#dceaff;--gold:#f4bd32;
+ --red:#b94c5a;--shadow:0 18px 48px rgba(0,12,43,.28),0 3px 10px rgba(0,12,43,.15);
+ --shadow-hover:0 23px 58px rgba(0,12,43,.34),0 5px 14px rgba(0,12,43,.18)
+}
+html{background:#071a3b}
+body{background:#071a3b;color:#f5f8ff}
+.video-bg{background:#071a3b}
+.video-bg video{opacity:.24;filter:saturate(1.25) hue-rotate(4deg) brightness(.72)}
+.video-bg:after{background:radial-gradient(ellipse at 82% 12%,rgba(34,115,226,.35),transparent 42%),linear-gradient(112deg,rgba(4,19,50,.94),rgba(7,37,83,.83) 52%,rgba(3,19,48,.94)),linear-gradient(0deg,rgba(3,15,40,.8),transparent 70%)}
+.wrap{max-width:1120px;padding-top:26px}
+.brand b{color:#f5f8ff;letter-spacing:.14em}
+.brand small{color:#9eb9e2;letter-spacing:.15em}
+.logo{background:linear-gradient(145deg,#ffd66a,#d99a13);color:#09285d;box-shadow:0 7px 20px #00133f66;border:1px solid #ffe6a0}
+.status{background:rgba(17,58,116,.58);border:1px solid rgba(166,202,255,.24);color:#dceaff;backdrop-filter:blur(14px)}
+.status i{background:#f4bd32;box-shadow:0 0 10px #f4bd3280}
+.hero{background:linear-gradient(112deg,rgba(7,37,91,.96),rgba(13,72,145,.94) 66%,rgba(21,96,173,.9));border:1px solid rgba(154,197,255,.3);box-shadow:0 22px 52px #00133f70;backdrop-filter:blur(14px)}
+.hero:before{border-color:#d5e7ff28;box-shadow:0 0 0 35px #d5e7ff0c,0 0 0 70px #d5e7ff08}
+.hero:after{background:#f4bd3222}
+.eyebrow{color:#ffd66a}.hero h1{color:#fff}.hero p{color:#d2e4ff}.hero-note{color:#f6d98c}
+.card{background:linear-gradient(150deg,rgba(246,250,255,.99),rgba(225,238,255,.98));border:1px solid rgba(199,221,255,.8);box-shadow:var(--shadow);backdrop-filter:blur(18px);border-radius:18px}
+.card:hover{box-shadow:var(--shadow-hover)}
+.cardhead h2,.summarytop h2,.history h2,.historyhead h2{color:#102b58}
+.kicker{color:#6682aa}
+.amount{border:1px solid #b8d1f4;background:linear-gradient(145deg,#eaf3ff,#dceaff);box-shadow:inset 0 1px 0 #fff9,0 5px 15px #124a9112;border-radius:14px}
+.amount small{color:#58739b}
+.currency{color:#b78310}
+#amt{color:#09285d}
+#amt::placeholder{color:#9eb4d3}
+label{color:#29466f}
+.field,.pick{border:1px solid #c5d7ef;background:#f8fbff;color:#142f59;border-radius:10px}
+.field:focus,.pick:focus{border-color:#397ed0;box-shadow:0 0 0 3px #2673d51c}
+.field::placeholder{color:#92a6c3}
+.pick:hover{border-color:#78a5dc}
+.chev{border-color:#5276a6}
+.cats{background:#edf5ff;border-color:#c5d9f3;box-shadow:0 15px 30px #09285d22}
+.cats button{background:#f8fbff;border-color:#d5e3f5;color:#29466f}
+.cats button:hover,.cats button[aria-pressed=true]{background:#dceaff;border-color:#80aee8;color:#0b4b9b}
+.notehelp,.datetime span{color:#6d82a1}
+.linkbtn{color:#1556a4}
+.save{background:linear-gradient(180deg,#ffd76b,#e8aa22);color:#09285d;border:1px solid #ffe59b;border-radius:11px;font-weight:800;box-shadow:0 7px 18px #9b6c143d,inset 0 1px #fff9}
+.save:hover{box-shadow:0 10px 24px #9b6c1450}
+.tabs{background:#dce9fa;border-color:#cfdef2}
+.tabs button{color:#59749a}
+.tabs button[aria-pressed=true]{background:#fff;color:#104c94;box-shadow:0 2px 6px #153c7020}
+.total-label,.count,.historyhead span{color:#6680a5}
+.total{color:#0b3979}
+.rule{background:#d5e2f2}
+.barhead span:first-child{color:#29466f}
+.barhead span:last-child{color:#6e83a2}
+.track{background:#d5e3f4;box-shadow:inset 0 1px 2px #123b7018}
+.track i{background:linear-gradient(90deg,#1455a0,#4c91df)}
+.tx{border-top-color:#d9e5f4}
+.txicon{background:#dceaff;color:#1455a0}
+.txmain b{color:#193a68}.txmain small{color:#7186a5}.txamount{color:#173b70}
+.del{color:#8ba0bd}.del:hover{color:#bd4654}
+.empty{color:#7d91ae}
+footer{color:#9fb9df}
+.toast{background:#09285d;border:1px solid #f4bd3266;box-shadow:0 15px 35px #00133f70}
+.toast button{color:#ffd66a}
+#receiptFile{background:#eaf3ff!important;color:#24466f!important;border-color:#bad1ef!important}
+#receiptStatus{color:#657fa4!important}
+#receiptResult{background:#e5efff!important;border-color:#aac7ee!important}
+#receiptResult b{color:#164c91!important}
+#receiptExtract{color:#34577f!important}
+#receiptPreview img{background:#dbeaff!important}
+#clearReceipt{color:#1556a4!important}
+#voiceCard{background:linear-gradient(135deg,#e8f2ff,#d8e9ff)!important;border:1px solid #b8d1f2!important;border-radius:13px!important}
+#voiceCard b{color:#124987!important}
+#voiceCard div div{color:#617da4!important}
+#voiceStart{background:linear-gradient(180deg,#fff0bf,#f5d77f)!important;border:1px solid #e4b94d!important;color:#153b70!important;border-radius:10px!important}
+#voiceStatus{color:#526f98!important}
+#voiceTranscript{background:#f7faff!important;color:#163c70!important;border:1px solid #d1e0f4}
+#authView .card,#recoveryView .card{background:linear-gradient(150deg,rgba(12,48,103,.97),rgba(8,31,72,.98));border-color:#5887c6}
+#authView .brand b,#recoveryView .brand b{color:#fff}
+#authView h1,#recoveryView h1{color:#fff!important}
+#authView p,#recoveryView p{color:#c5d8f4!important}
+#authView label,#recoveryView label{color:#d5e5fb}
+#authView .field,#recoveryView .field{background:#f2f7ff;color:#17345e}
+#newCodePanel{background:#102e5b!important;border-color:#e5bd59!important}
+#newCodePanel b{color:#ffdc83!important}
+#newCodePanel p{color:#cfdbed!important}
+#newCodePanel textarea{background:#f2f7ff!important}
+#newCodePanel .linkbtn{color:#ffdc83!important}
+#authView>section>p:last-child{color:#a9c2e5!important}
+#logout{color:#ffda78}
+@media(max-width:580px){
+ .wrap{width:calc(100% - 24px);padding-top:15px}
+ .hero{padding:23px 20px;border-radius:16px}
+ .formcard,.summary,.history{padding:17px}
+ .card{border-radius:15px}
+ .video-bg video{opacity:.18}
+}
+@media(prefers-reduced-motion:reduce){.video-bg video{display:none}}
+</style>
+<style id="sky-blue-gold-refresh">
+:root{
+ --bg:#9bd5ff;--paper:rgba(194,228,255,.96);--ink:#123a68;--muted:#456c96;--line:#82b9e9;
+ --navy:#174f87;--navy2:#246cae;--green:#286da8;--green2:#c2e2ff;--gold:#f2bd4b;
+ --red:#b94d5a;--shadow:0 18px 45px rgba(24,78,132,.22),0 3px 10px rgba(24,78,132,.12);
+ --shadow-hover:0 23px 55px rgba(24,78,132,.28),0 5px 14px rgba(24,78,132,.15)
+}
+html,body{min-height:100%;background:#8bcaff!important;color:#143d69}
+body{background:transparent!important}
+.video-bg{background:#6db8f4}
+.video-bg video{opacity:.78;filter:saturate(1.18) brightness(.82) contrast(1.04)}
+.video-bg:after{background:linear-gradient(110deg,rgba(24,104,174,.45),rgba(53,143,210,.28) 52%,rgba(18,80,146,.48)),linear-gradient(0deg,rgba(12,61,115,.48),rgba(31,124,194,.16) 68%);backdrop-filter:saturate(1.1)}
+.wrap{position:relative;z-index:1}
+.brand b{color:#123d6b;letter-spacing:.13em}
+.brand small{color:#426d99;letter-spacing:.14em}
+.logo{background:linear-gradient(145deg,#ffe39a,#eab43f);color:#174a7b;box-shadow:0 7px 18px #174a7b35;border:1px solid #ffedbd}
+.status{background:rgba(177,220,255,.82);border:1px solid #6ba8dc;color:#174b7c;box-shadow:0 5px 18px #174a7b20;backdrop-filter:blur(12px)}
+.status i{background:#d79b22;box-shadow:0 0 9px #d79b2280}
+.hero{background:linear-gradient(110deg,rgba(63,151,219,.94),rgba(91,179,238,.91) 65%,rgba(123,197,245,.9));border:1px solid rgba(255,221,146,.72);box-shadow:0 20px 45px #174a7b38;backdrop-filter:blur(12px)}
+.hero:before{border-color:#fff0c733;box-shadow:0 0 0 35px #fff0c714,0 0 0 70px #fff0c70b}
+.hero:after{background:#f4bd3229}
+.eyebrow{color:#fff0c0}.hero h1{color:#103d6b}.hero p{color:#164c7d}.hero-note{color:#fff0c0}
+.card{background:linear-gradient(145deg,rgba(198,229,255,.97),rgba(169,214,250,.97));border:1px solid rgba(123,181,231,.9);box-shadow:var(--shadow);backdrop-filter:blur(18px);border-radius:18px}
+.card:hover{box-shadow:var(--shadow-hover)}
+.cardhead h2,.summarytop h2,.history h2,.historyhead h2{color:#123d6b}
+.kicker{color:#4d78a4}
+.amount{border:1px solid #75afe1;background:linear-gradient(145deg,#b6ddff,#a5d2fa);box-shadow:inset 0 1px 0 #e5f4ff55,0 4px 12px #245d9212;border-radius:14px}
+.amount small{color:#426c96}
+.currency{color:#b27b0e}
+#amt{color:#123d68}
+#amt::placeholder{color:#5683ae}
+label{color:#214e7b}
+.field,.pick{border:1px solid #80b5e2;background:#add8fb;color:#143e6c;border-radius:10px}
+.field:focus,.pick:focus{border-color:#397fc0;box-shadow:0 0 0 3px #2673d51c}
+.field::placeholder{color:#5c85ac}
+.pick:hover{border-color:#d3a33b}
+.chev{border-color:#315f8c}
+.cats{background:#a9d6fa;border-color:#7eafe0;box-shadow:0 15px 30px #174a7b25}
+.cats button{background:#c1e2ff;border-color:#90bee7;color:#214e7b}
+.cats button:hover,.cats button[aria-pressed=true]{background:#f8d985;border-color:#d9aa42;color:#173f6c}
+.notehelp,.datetime span{color:#4e7398}
+.linkbtn{color:#1b5c98}
+.save{background:linear-gradient(180deg,#ffdf8c,#eab43e);color:#173f6b;border:1px solid #ffe9b4;border-radius:11px;font-weight:800;box-shadow:0 7px 17px #93681735,inset 0 1px #fff5}
+.save:hover{box-shadow:0 10px 22px #93681745}
+.tabs{background:#a8d2f5;border-color:#80b5e2}
+.tabs button{color:#3f6790}
+.tabs button[aria-pressed=true]{background:#f2d17c;color:#173f6b;box-shadow:0 2px 6px #153c7020}
+.total-label,.count,.historyhead span{color:#4d7298}
+.total{color:#164c80}
+.rule{background:#8dbbe2}
+.barhead span:first-child{color:#214e7b}
+.barhead span:last-child{color:#4f759b}
+.track{background:#8dbbe2;box-shadow:inset 0 1px 2px #123b7018}
+.track i{background:linear-gradient(90deg,#d9a42e,#f5d47d)}
+.tx{border-top-color:#8ebde5}
+.txicon{background:#f2d17c;color:#174e80}
+.txmain b{color:#173f6b}.txmain small{color:#52769a}.txamount{color:#173f6b}
+.del{color:#527da5}.del:hover{color:#a83f4e}
+.empty{color:#52799f}
+footer{color:#174a7b}
+.toast{background:#174f87;border:1px solid #f2c45d;box-shadow:0 15px 35px #174a7b55}
+.toast button{color:#ffe29a}
+#receiptFile{background:#a9d6fa!important;color:#17446f!important;border-color:#78afe0!important}
+#receiptStatus{color:#315f8b!important}
+#receiptResult{background:#a8d5f8!important;border-color:#78afe0!important}
+#receiptResult b{color:#174f87!important}
+#receiptExtract{color:#244f79!important}
+#receiptPreview img{background:#8dbfe8!important}
+#clearReceipt{color:#174f87!important}
+#voiceCard{background:linear-gradient(135deg,#b8ddfb,#9fcdf2)!important;border:1px solid #76aee0!important;border-radius:13px!important}
+#voiceCard b{color:#174f87!important}
+#voiceCard div div{color:#426c95!important}
+#voiceStart{background:linear-gradient(180deg,#ffe6a2,#f1c65e)!important;border:1px solid #d9a63b!important;color:#174573!important;border-radius:10px!important}
+#voiceStatus{color:#315e88!important}
+#voiceTranscript{background:#a9d5f6!important;color:#174573!important;border:1px solid #78afe0}
+#authView .card,#recoveryView .card{background:linear-gradient(150deg,rgba(120,190,240,.98),rgba(91,161,219,.98));border-color:#e4bf65}
+#authView .brand b,#recoveryView .brand b{color:#123d6b}
+#authView h1,#recoveryView h1{color:#123d6b!important}
+#authView p,#recoveryView p{color:#174a79!important}
+#authView label,#recoveryView label{color:#174a79}
+#authView .field,#recoveryView .field{background:#a9d5f6;color:#173f6b}
+#newCodePanel{background:#4b91c9!important;border-color:#f2c45d!important}
+#newCodePanel b{color:#ffdf8c!important}
+#newCodePanel p{color:#d7ebff!important}
+#newCodePanel textarea{background:#a9d5f6!important;color:#173f6b!important}
+#newCodePanel .linkbtn{color:#ffe29a!important}
+#authView>section>p:last-child{color:#174a79!important}
+#logout{color:#174a79}
+.err{color:#a83f4e}
+@media(max-width:580px){
+ .wrap{width:calc(100% - 24px);padding-top:15px}
+ .hero{padding:23px 20px;border-radius:16px}
+ .formcard,.summary,.history{padding:17px}
+ .card{border-radius:15px}
+ .video-bg video{opacity:.64}
+}
+@media(prefers-reduced-motion:reduce){.video-bg video{display:none}}
+</style>
+<style id="two-color-cleanup">
+:root{--bg:#80c9ff;--paper:#a8dcff;--ink:#174d7d;--muted:#326d9e;--line:#69b3ed;--navy:#17558b;--navy2:#287dbb;--green:#287dbb;--green2:#9ed5ff;--gold:#f3c34e;--red:#d5a22f;--shadow:0 12px 30px #1763a52b;--shadow-hover:0 16px 35px #1763a53a}
+html,body{background:#78c5ff!important;color:#174d7d!important}
+body{background:transparent!important}
+.video-bg{background:#64b5f3!important}
+.video-bg video{opacity:.82!important;filter:saturate(1.15) brightness(.9)!important}
+.video-bg:after{background:linear-gradient(110deg,rgba(50,145,216,.38),rgba(73,166,232,.26) 52%,rgba(32,116,190,.4)),linear-gradient(0deg,rgba(27,103,169,.4),rgba(48,143,207,.12) 70%)!important}
+.wrap{max-width:1120px}
+.brand b,.brand small{color:#174d7d!important}
+.logo{background:linear-gradient(145deg,#ffe69b,#e9b63e)!important;color:#174d7d!important;border:1px solid #ffebae!important}
+.status{background:#9bd6ff!important;border:1px solid #f0c45a!important;color:#174d7d!important}
+.status i{background:#eab638!important;box-shadow:0 0 8px #eab638}
+.hero{background:linear-gradient(115deg,#67b9f1,#9cdaff 72%,#80c9ff)!important;border:1px solid #f1c75c!important;box-shadow:0 15px 35px #1763a52b!important}
+.hero:before{border-color:#f5d77c55!important;box-shadow:0 0 0 35px #f5d77c22,0 0 0 70px #f5d77c12!important}
+.hero:after{background:#f3c34e25!important}
+.eyebrow,.hero-note{color:#fff0bf!important}.hero h1,.hero p{color:#174d7d!important}
+.card{background:linear-gradient(145deg,#b5e2ff,#91d0ff)!important;border:1px solid #f0c65e!important;box-shadow:var(--shadow)!important;color:#174d7d!important;border-radius:18px!important}
+.cardhead h2,.summarytop h2,.history h2,.historyhead h2{color:#174d7d!important}
+.kicker,.total-label,.count,.historyhead span,.notehelp,.datetime span{color:#326d9e!important}
+.amount{background:linear-gradient(145deg,#9ed7ff,#80c5f5)!important;border:1px solid #f0c65e!important}
+.amount small,label{color:#174d7d!important}
+.currency{color:#d39a19!important}#amt{color:#174d7d!important}#amt::placeholder{color:#548ab8!important}
+.field,.pick{background:#8dccfa!important;color:#174d7d!important;border:1px solid #f0c65e!important}
+.field::placeholder{color:#477eaa!important}
+.field:focus,.pick:focus{border-color:#e7b536!important;box-shadow:0 0 0 3px #f0c65e33!important}
+.cats{background:#8dccfa!important;border:1px solid #f0c65e!important}
+.cats button{background:#a9dcff!important;color:#174d7d!important;border:1px solid #f0c65e!important}
+.cats button:hover,.cats button[aria-pressed=true]{background:#f4d47c!important;color:#174d7d!important}
+.linkbtn{color:#174d7d!important}
+.save{background:linear-gradient(180deg,#ffe49a,#edbc45)!important;color:#174d7d!important;border:1px solid #ffebae!important;box-shadow:0 6px 15px #986e1833!important}
+.tabs{background:#82c7f8!important;border:1px solid #f0c65e!important}
+.tabs button{color:#174d7d!important}.tabs button[aria-pressed=true]{background:#f3cf70!important;color:#174d7d!important}
+.total{color:#174d7d!important}.rule{background:#f0c65e!important}
+.barhead span:first-child,.barhead span:last-child{color:#245f91!important}
+.track{background:#65b4ed!important}.track i{background:linear-gradient(90deg,#e2aa2d,#ffe08a)!important}
+.tx{border-top:1px solid #f0c65e!important}
+.txicon{background:#f3cf70!important;color:#174d7d!important}
+.txmain b,.txmain small,.txamount{color:#174d7d!important}
+.del,.del:hover{color:#a9770d!important}
+.empty,footer{color:#174d7d!important}
+.toast{background:#1b5f99!important;color:#ffdf89!important;border:1px solid #f0c65e!important}
+.toast button{color:#ffdf89!important}
+#receiptFile{background:#8dccfa!important;color:#174d7d!important;border:1px solid #f0c65e!important}
+#receiptStatus{color:#174d7d!important}
+#receiptResult{background:#8dccfa!important;border:1px solid #f0c65e!important}
+#receiptResult b,#receiptExtract{color:#174d7d!important}
+#receiptPreview img{background:#79c3f5!important}
+#clearReceipt{color:#174d7d!important}
+#voiceCard{background:linear-gradient(135deg,#a9ddff,#83c9fa)!important;border:1px solid #f0c65e!important}
+#voiceCard b,#voiceCard div div,#voiceStatus{color:#174d7d!important}
+#voiceStart{background:linear-gradient(180deg,#ffe69d,#efc24e)!important;border:1px solid #e4b33d!important;color:#174d7d!important}
+#voiceTranscript{background:#8dccfa!important;color:#174d7d!important;border:1px solid #f0c65e!important}
+.formcard section[style*="border:1px dashed"]{background:linear-gradient(135deg,#9bd7ff,#78c3f5)!important;border:1px solid #f0c65e!important}
+.formcard section[style*="border:1px dashed"] b{color:#174d7d!important}
+.formcard section[style*="border:1px dashed"] div{color:#245f91!important}
+.history-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 17px}
+#historyToggle{display:flex;align-items:center;gap:10px;border:1px solid #f0c65e;border-radius:12px;padding:13px 17px;background:linear-gradient(180deg,#ffe69d,#efc24e);color:#174d7d;font:800 14px 'DM Sans',sans-serif;box-shadow:0 5px 14px #986e1825;cursor:pointer}
+#historyToggle span:first-child{font-size:18px}
+#historyToggle span:last-child{font-size:17px}
+#historyHint{font-size:11px;color:#174d7d}
+#historyPanel{margin-bottom:18px;scroll-margin-top:16px}
+#historyPanel[hidden]{display:none!important}
+#historyPanel .linkbtn{background:#8dccfa!important;color:#174d7d!important;border-color:#f0c65e!important}
+#authView .card,#recoveryView .card{background:linear-gradient(145deg,#70bff3,#a0dcff)!important;border:1px solid #f0c65e!important}
+#authView .brand b,#recoveryView .brand b,#authView h1,#recoveryView h1,#authView p,#recoveryView p,#authView label,#recoveryView label{color:#174d7d!important}
+#authView .field,#recoveryView .field{background:#8dccfa!important;color:#174d7d!important}
+#newCodePanel{background:#5ca9e4!important;border:1px solid #f0c65e!important}
+#newCodePanel b,#newCodePanel p,#newCodePanel .linkbtn{color:#174d7d!important}
+#newCodePanel textarea{background:#8dccfa!important;color:#174d7d!important}
+#logout{color:#174d7d!important}
+.err{color:#9c6d0e!important}
+[hidden]{display:none!important}
+@media(max-width:580px){.wrap{width:calc(100% - 24px);padding-top:15px}.history-control{margin-bottom:13px}.card{border-radius:15px!important}}
+</style>
+<style id="text-and-history-polish">
+:root{--ink:#155b98;--muted:#2878b7;--navy:#1767a5;--navy2:#2a8bc9}
+body{color:#155b98!important}
+.brand b,.brand small{color:#155b98!important}
+.hero h1,.cardhead h2,.summarytop h2,.history h2,.historyhead h2{color:#155b98!important}
+.hero p,.card p,.notehelp,.datetime span,.kicker,.total-label,.count,.historyhead span{color:#2878b7!important}
+.eyebrow{color:#f4cf69!important;text-shadow:0 1px 0 #b9821c55}
+label,.amount small,.barhead span:first-child,.txmain b,.txmain small,.txamount{color:#155b98!important}
+#amt,.total{color:#155b98!important}
+#historyToggle{
+ width:42px;height:42px;min-width:42px;padding:0;display:grid;place-items:center;
+ border:1.5px solid #f5cf65;border-radius:13px;
+ background:linear-gradient(145deg,#ffe79e,#edbd4c);color:#155b98;
+ box-shadow:0 4px 12px #155b9828;cursor:pointer;transition:transform .16s,box-shadow .16s
+}
+#historyToggle span:first-child{font-size:21px;line-height:1;font-weight:800}
+#historyToggle:active{transform:scale(.94)}
+#historyToggle:focus-visible{outline:3px solid #f4ce64;outline-offset:3px}
+#historyPanel{margin-top:0}
+@media(max-width:580px){
+ header{gap:10px}
+ header .brand{gap:9px}
+ header .brand b{font-size:14px;letter-spacing:.1em}
+ header .brand small{font-size:8px}
+ #historyToggle{width:39px;height:39px;min-width:39px}
+}
+</style><style id="category-detail-fix">.summary-category{margin-bottom:14px}.summary-category .barhead small{font-size:10px;font-weight:500;color:#2878b7}.summary-notes{font-size:11px;line-height:1.55;color:#286da4;margin-top:5px;overflow-wrap:anywhere}.txmain b{font-weight:800}.txmain small{display:block;line-height:1.5;overflow-wrap:anywhere}</style>
+<style id="hero-quick-tools">
+.hero{min-height:150px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:26px 18px!important}
+.hero-tools{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:center;justify-items:center}
+.hero-tool{width:66px;height:70px;border:1px solid #f2c85e;border-radius:18px;background:linear-gradient(145deg,#ffe89f,#efbd45);color:#155b98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 15px #155b9826;cursor:pointer;transition:transform .16s,box-shadow .16s}
+.hero-tool span:first-child{font-size:26px;line-height:1.1;font-weight:800}
+.hero-tool small{font-size:10px;font-weight:800;letter-spacing:.02em;color:#155b98}
+.hero-tool:active{transform:scale(.94)}
+.hero-tool:focus-visible{outline:3px solid #f2c85e;outline-offset:3px}
+#heroToolStatus{margin-top:13px;padding:7px 12px;border-radius:10px;background:#8bcfff;color:#155b98;border:1px solid #f2c85e;font-size:11px;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.formcard section:has(#receiptFile),#voiceCard{display:none!important}
+@media(max-width:420px){.hero{padding:20px 14px!important;min-height:130px!important}.hero-tools{gap:8px}.hero-tool{width:58px;height:62px;border-radius:15px}.hero-tool span:first-child{font-size:23px}.hero-tool small{font-size:9px}}
+</style><style id="quick-tools-layout-v2">
+.hero-tools{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:340px!important;margin-inline:auto!important;align-items:center!important;justify-items:center!important}
+.hero-tool,#historyToggle{box-sizing:border-box!important;width:64px!important;min-width:64px!important;max-width:64px!important;height:68px!important;min-height:68px!important;max-height:68px!important;flex:0 0 64px!important;padding:7px 3px!important;border-radius:15px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important;overflow:hidden!important}
+.hero-tool span:first-child,#historyToggle span:first-child{font-size:22px!important;line-height:22px!important;height:24px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.hero-tool small,#historyToggle small{font-size:9px!important;line-height:12px!important;font-weight:800!important;margin:0!important;display:block!important}
+#summaryPanel[hidden],#historyPanel[hidden]{display:none!important}
+#historyPanel{margin-top:18px!important;scroll-margin-top:20px}
+#summaryPanel{scroll-margin-top:20px}
+@media(max-width:390px){.hero-tools{gap:5px!important;max-width:300px!important}.hero-tool,#historyToggle{width:60px!important;min-width:60px!important;max-width:60px!important;height:64px!important;min-height:64px!important;max-height:64px!important;flex-basis:60px!important}}
+</style><style id="voice-history-function-fix">
+#voiceCard{display:none!important}
+#voiceCard.quick-open{display:block!important;scroll-margin-top:20px}
+#voiceCard.quick-open #voiceStart{display:block!important}
+#historyPanel[hidden]{display:none!important}
+#historyPanel:not([hidden]){display:block!important;scroll-margin-top:20px}
+</style><style id="voice-direct-icon-fix">
+#voiceCard{display:none!important}
+#quickVoice{touch-action:manipulation}
+</style><style id="auth-screen-cleanup">
+#authView{padding-top:4vh!important;max-width:500px!important}
+#authView .formcard{padding:26px!important;border-radius:26px!important}
+#authView .brand{margin-bottom:30px!important}
+#authView .save{min-height:58px!important;border-radius:17px!important;font-weight:800!important}
+#authView label{display:block;margin:0 0 9px!important}
+#authView #restoreCode{margin-bottom:2px}
+#authView .brand small{display:none!important}
+@media(max-width:480px){#authView{padding-top:3vh!important}#authView .formcard{padding:23px!important}}
+</style><style id="auth-vertical-centering">
+#authView:not([hidden]){min-height:100svh!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;padding-top:22px!important;padding-bottom:22px!important;margin-top:0!important;margin-bottom:0!important}
+#authView>.formcard{width:100%!important;margin:auto!important}
+@media(max-height:700px){#authView:not([hidden]){min-height:100svh!important;padding-top:14px!important;padding-bottom:14px!important}}
+</style><style id="recovery-code-blue-gold-polish">
+#newCodePanel[hidden]{display:none!important}
+#newCodePanel:not([hidden]){
+ display:flex!important;flex-direction:column!important;gap:12px!important;
+ padding:22px!important;margin-top:20px!important;
+ border:2px solid #e9bd4c!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#a8ddff 0%,#83c8f7 100%)!important;
+ box-shadow:0 14px 30px rgba(17,69,116,.14)!important;
+}
+#newCodePanel>b{color:#124879!important;font-size:17px!important;line-height:1.4!important}
+#newCodePanel p{color:#245b89!important;font-size:13px!important;line-height:1.65!important;margin:0!important}
+#newCodePanel #newAccessCode{
+ background:rgba(154,211,250,.95)!important;color:#123f70!important;
+ border:1.5px solid #e9bd4c!important;border-radius:14px!important;
+ padding:14px!important;min-height:86px!important;font-size:13px!important;
+}
+#newCodePanel .save{
+ background:linear-gradient(180deg,#ffe49a,#efbd48)!important;
+ border:1.5px solid #f4d27b!important;color:#164675!important;
+ border-radius:15px!important;box-shadow:0 6px 14px rgba(32,75,116,.12)!important;
+ min-height:52px!important;
+}
+#newCodePanel .linkbtn{color:#164675!important;font-weight:800!important;text-decoration:none!important}
+#authView .save,#recoveryView .save{color:#164675!important}
+#authView #createSpace::after,#authView #restoreSpace::after,
+#newCodePanel #continueSpace::after{content:none!important}
+</style><style id="custom-category-learning">
+#cats{padding:12px!important}
+#cats .category-hint{font-size:12px;color:#174b78;padding:5px 7px 10px;font-weight:800}
+#cats button[data-c]{display:block;width:100%;text-align:left;padding:11px 12px;margin:4px 0;border:1px solid rgba(220,174,62,.6);border-radius:12px;background:rgba(145,207,248,.72);color:#174b78;font-weight:700}
+#cats button[data-c] small{color:#8a6414;font-size:11px}
+#cats .category-add{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(23,75,120,.2)}
+#cats .category-add .field{flex:1;min-width:0;margin:0}
+#cats .category-add button{border:1px solid #e8bd50;border-radius:12px;background:linear-gradient(180deg,#ffe39a,#efbd48);color:#174b78;font-weight:800;padding:0 13px;min-height:46px}
+</style>
+<style id="quick-tools-five-in-one-row">
+.hero-tools{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;width:100%!important;max-width:340px!important;margin-inline:auto!important;justify-items:center!important;align-items:center!important;}
+.hero-tool,#historyToggle{box-sizing:border-box!important;width:48px!important;min-width:0!important;max-width:48px!important;height:54px!important;min-height:54px!important;max-height:54px!important;flex:none!important;padding:4px 1px!important;border-radius:12px!important;gap:2px!important;overflow:hidden!important;}
+.hero-tool span:first-child,#historyToggle span:first-child{font-size:19px!important;line-height:20px!important;height:21px!important;}
+.hero-tool small,#historyToggle small{font-size:8px!important;line-height:10px!important;letter-spacing:0!important;white-space:nowrap!important;}
+@media(max-width:390px){.hero-tools{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;max-width:270px!important}.hero-tool,#historyToggle{width:46px!important;max-width:46px!important;height:51px!important;min-height:51px!important;max-height:51px!important}.hero-tool span:first-child,#historyToggle span:first-child{font-size:18px!important}.hero-tool small,#historyToggle small{font-size:7.5px!important}}
+</style>
+</head><body>
+<div class="video-bg" aria-hidden="true"><video autoplay muted loop playsinline preload="metadata" poster="https://images.pexels.com/videos/5466772/free-video-5466772.jpg?auto=compress&cs=tinysrgb&w=1600"><source src="https://videos.pexels.com/video-files/5466772/5466772-hd_1920_1080_25fps.mp4" type="video/mp4"></video></div>
+<main class="wrap" id="authView" style="max-width:520px;padding-top:8vh">
+ <section class="card formcard" style="padding:30px">
+  <div class="brand" style="margin-bottom:25px"><div class="logo">R</div><div><b>RUANG FINANSIAL</b><small>PERSONAL FINANCE TRACKER</small></div></div>
+  <label for="createPassword">Buat kata sandi pribadi</label>
+  <input class="field" id="createPassword" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter">
+  <label for="createPassword2">Ulangi kata sandi</label>
+  <input class="field" id="createPassword2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi">
+  <button class="save" id="createSpace">Buat ruang pribadi</button>
+  <div style="height:1px;background:rgba(21,76,125,.25);margin:20px 0"></div>
+  <label for="restoreCode">Sudah punya ruang? Masukkan kata sandi</label>
+  <input class="field" id="restoreCode" type="password" autocomplete="current-password" placeholder="Kata sandi pemulihan (atau kode lama)">
+  <button class="save" id="restoreSpace" style="margin-top:10px">Pulihkan ruang saya</button>
+  <div id="authError" class="err" role="alert" style="margin-top:12px"></div>
+  <div id="newCodePanel" hidden style="margin-top:18px;padding:15px;border:1px solid #b28c4b66;border-radius:10px;background:#211b12">
+   <b style="color:#e0bd76">Ruang pribadi berhasil dibuat.</b>
+   <p style="font-size:11px;color:#c9bda7">Ingat kata sandi yang baru Anda buat. Kata sandi ini digunakan untuk membuka ruang dan memulihkan data saat berganti perangkat.</p>
+   <button class="linkbtn" id="continueSpace" style="display:block;margin:12px auto 0">Lanjutkan ke Ruang Finansial</button>
+  </div>
+  
+ </section>
+</main>
+<main class="wrap" id="recoveryView" hidden style="max-width:520px;padding-top:8vh"><section class="card formcard" style="padding:30px"><div class="brand" style="margin-bottom:25px"><div class="logo">R</div><div><b>RUANG FINANSIAL</b><small>PEMULIHAN AKUN</small></div></div><h1 style="font:800 25px Manrope;color:#eee5d5">Buat kata sandi baru</h1><p style="color:#aaa397">Masukkan kata sandi baru untuk akun Anda.</p><label for="newPassword">Kata sandi baru</label><input class="field" id="newPassword" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"><label for="newPassword2">Ulangi kata sandi baru</label><input class="field" id="newPassword2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi"><div class="err" id="recoveryError"></div><button class="save" id="savePassword">Simpan kata sandi →</button></section></main><main class="wrap" id="app" hidden>
+<header><div class="brand"><div class="logo">R</div><div><b>RUANG FINANSIAL</b><small>PERSONAL EXPENSE TRACKER</small></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><span class="status"><i></i><span id="accountEmail">Akun aktif</span></span><button class="linkbtn" id="logout">Keluar</button></div></header>
+<section class="hero"><div class="hero-tools" aria-label="Akses cepat fitur">
+<button type="button" class="hero-tool" id="quickScan" aria-label="Scan bukti transaksi" title="Scan bukti transaksi"><span>▧</span><small>Scan</small></button>
+<button type="button" class="hero-tool" id="quickVoice" aria-label="Catat dengan suara" title="Catat dengan suara"><span>🎙</span><small>Voice</small></button>
+<button type="button" class="hero-tool" id="quickSummary" aria-label="Lihat persentase ringkasan" title="Persentase ringkasan"><span>◔</span><small>Ringkasan</small></button><button type="button" class="hero-tool" id="gmailQuick" aria-label="Hubungkan Gmail Livin" title="Hubungkan Gmail Livin"><span>✉</span><small>Gmail</small></button>
+<button type="button" class="hero-tool" id="historyToggle" aria-label="Buka riwayat transaksi" title="Riwayat transaksi" aria-expanded="false"><span>▤</span><small>Riwayat</small><span id="historyChevron" hidden>＋</span></button>
+</div><div id="heroToolStatus" role="status" aria-live="polite" hidden></div></section>
+<section id="gmailPanel" class="card" style="margin:0 0 20px;padding:18px 20px;border:1px solid #d9b96b55" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font:700 14px Manrope;color:var(--ink)">Sinkronisasi Gmail · Livin’</div><div id="gmailState" style="font-size:12px;color:var(--muted);margin-top:4px">Memeriksa koneksi Gmail…</div></div><span id="gmailBadge" style="font-size:10px;border:1px solid #b99a5b55;border-radius:20px;padding:5px 9px;color:#b58b39">PRIBADI</span></div><p style="font-size:11px;color:var(--muted);margin:12px 0">Fitur pribadi. Aplikasi hanya memproses email dari noreply.livin@bankmandiri.co.id dengan subjek notifikasi pembayaran. Izin Google Gmail read-only secara teknis tetap dapat membaca kotak surat; jangan hubungkan akun jika tidak setuju dengan cakupan izin tersebut.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="save" id="gmailConnect" style="width:auto;margin:0;padding:10px 14px">Hubungkan Gmail</button><button class="save" id="gmailSync" style="width:auto;margin:0;padding:10px 14px" hidden>Sinkronkan sekarang</button><button class="linkbtn" id="gmailDisconnect" hidden>Putuskan koneksi</button></div><div id="gmailMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:10px"></div></section>
+<div class="layout">
+<section class="card formcard"><div class="cardhead"><h2>Tambah pengeluaran</h2><span class="kicker">INPUT DATA</span></div>
+<section style="margin:0 0 18px;padding:15px;border:1px dashed #b28c4b88;border-radius:12px;background:linear-gradient(135deg,#211d16,#181715)">
+ <div style="display:flex;align-items:center;gap:10px"><div style="font-size:23px">✦</div><div><b style="color:#e6c98e">Catat otomatis dari bukti transaksi</b><div style="font-size:10px;color:#b8ad99">Unggah screenshot QRIS atau bukti transfer. AI/OCR akan membaca informasinya.</div></div></div>
+ <input id="receiptFile" type="file" accept="image/png,image/jpeg,image/webp" class="field" style="margin-top:12px;padding:9px">
+ <div id="receiptStatus" style="font-size:11px;color:#cbb98f;margin-top:8px" aria-live="polite">Format: JPG, PNG, WEBP. Pastikan bukti terlihat jelas.</div>
+ <div id="receiptPreview" hidden style="margin-top:10px"><img id="receiptImage" alt="Pratinjau bukti transaksi" style="width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#111"><button type="button" id="clearReceipt" class="linkbtn" style="margin-top:7px">Hapus bukti</button></div>
+ <div id="receiptResult" hidden style="margin-top:12px;padding:12px;border:1px solid #75603a66;border-radius:9px;background:#171510"><b style="color:#e3c47f;font-size:12px">Hasil pembacaan — periksa sebelum simpan</b><div id="receiptExtract" style="font-size:11px;color:#d0c5b0;margin-top:6px;white-space:pre-wrap;max-height:100px;overflow:auto"></div></div>
+ </section><div class="amount"><small>Nominal pengeluaran</small><div class="amountrow"><span class="currency">Rp</span><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Nominal pengeluaran"></div></div>
+<label for="pick">Kategori</label><button id="pick" class="pick" type="button" aria-expanded="false"><span id="picktext">Pilih kategori pengeluaran</span><i class="chev"></i></button><div id="cats" class="cats" hidden></div>
+<div id="lainWrap" hidden><label for="note">Nama pengeluaran</label><input class="field" id="note" placeholder="Contoh: beli pulsa"><div class="notehelp">Nama ini akan disimpan untuk penggunaan berikutnya.</div><div id="chips"></div></div>
+<div id="noteWrap"><label for="note2">Keterangan <span style="font-weight:400;color:#9aa4ac">(opsional)</span></label><input class="field" id="note2" placeholder="Tambahkan detail transaksi"></div>
+<div class="datetime"><span id="autoTxt"></span><button class="linkbtn" id="dtToggle" type="button">Atur tanggal & waktu</button></div><div class="twocol" id="dtWrap" hidden style="margin-top:9px"><input class="field" type="date" id="date"><input class="field" type="time" id="time"></div>
+<div class="err" id="err" role="alert"></div><button class="save" id="save">Simpan pengeluaran</button></section>
+<div class="right">
+<section class="card summary" id="summaryPanel" hidden><div class="summarytop"><h2>Ringkasan pengeluaran</h2><div class="tabs" id="tabs"><button data-r="day">Hari</button><button data-r="week">Minggu</button><button data-r="month">Bulan</button></div></div><div class="total-label">Total pengeluaran</div><p class="total" id="total">Rp 0</p><p class="count" id="count">0 transaksi</p><div class="rule"></div><div class="bars" id="bars"></div></section>
+
+</div></div><section class="card history" id="historyPanel" hidden><div class="historyhead"><h2>Riwayat transaksi</h2><span id="histCount">0 catatan</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button class="linkbtn" id="exportXlsx" style="border:1px solid #8c744455;border-radius:7px;padding:8px 11px">↓ Unduh Excel</button><button class="linkbtn" id="exportPdf" style="border:1px solid #8c744455;border-radius:7px;padding:8px 11px">↓ Unduh PDF</button></div><div id="list"></div></section>
+<footer>Ruang Finansial · Data tersimpan aman di cloud</footer></main>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo" hidden>Batalkan</button></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<script>
+(()=>{'use strict';
+const SUPABASE_URL='https://pjuabciyppgsmkennozs.supabase.co';
+const SUPABASE_KEY='sb_publishable_kMq-7HwF9n0BVPxxQdLh_w_4YCGj-E2';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const CATS=['Makanan & Minuman','Transportasi','Belanja','Tagihan & Utilitas','Rumah Tangga','Kesehatan','Pendidikan','Hiburan','Komunikasi','Perawatan Diri','Sosial & Donasi','Keuangan','Pekerjaan','Perjalanan','Lainnya'];let userCats=[...new Map([...CATS,...load('rf_categories',[])].map(c=>[String(c).trim().toLocaleLowerCase('id-ID'),String(c).trim()])).values()];store('rf_categories',userCats);
+let tx=[],saved=load('pengeluaran:lainnya',[]),cat=null,range='month',last=null,timer=null,manual=false,mode='login',user=null;
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function num(v){const n=Number(v);return Number.isFinite(n)&&n>0?n:0}
+function money(v){return 'Rp '+Math.round(num(v)).toLocaleString('id-ID')}
+function dateStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nowTime(){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function tick(){if(!manual){const d=new Date();$('autoTxt').textContent='Tanggal otomatis · '+d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' · '+nowTime()}}
+function toast(m,u=false){$('tmsg').textContent=m;$('undo').hidden=!u;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),u?5000:2400)}
+async function derivePasswordKey(password){
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode('RuangFinansial-Recovery-v1-2026'),iterations:600000,hash:'SHA-256'},material,256);
+ return btoa(String.fromCharCode(...new Uint8Array(bits))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+}
+let accessCode=localStorage.getItem('rf_access_code')||'',pendingCode='';
+async function api(action, payload={}) {
+ const response=await fetch(SUPABASE_URL+'/functions/v1/personal-space',{
+  method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
+  body:JSON.stringify({action,access_code:accessCode,...payload})
+ });
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||'Permintaan gagal.');
+ return data;
+}
+function showAuth(message=''){ $('authView').hidden=false;$('app').hidden=true;$('recoveryView').hidden=true;$('authError').textContent=message; }
+function showApp(){ $('authView').hidden=true;$('recoveryView').hidden=true;$('app').hidden=false;$('accountEmail').textContent='Ruang pribadi aktif'; }
+async function enterApp(){showApp();await loadCloud();render();tick();if(window.rfNeedsPasswordSetup)await promptPasswordSetup()}
+async function loadCloud(){const data=await api('list');window.rfNeedsPasswordSetup=!!data.password_setup_required;tx=(data.transactions||[]).map(r=>({id:r.id,amt:Number(r.amount),cat:r.category,note:r.note||'',date:r.transaction_date,time:r.transaction_time||''}));}
+async function promptPasswordSetup(){
+ if(document.getElementById('rfPasswordSetup'))return;
+ document.body.insertAdjacentHTML('beforeend',`<div id="rfPasswordSetup" style="position:fixed;inset:0;z-index:99999;background:rgba(2,10,28,.88);display:grid;place-items:center;padding:18px"><section style="width:min(100%,440px);background:#09285d;border:1px solid #e6bd57;border-radius:20px;padding:24px;color:#fff;box-shadow:0 20px 60px #0008"><h2 style="margin:0 0 8px">Buat kata sandi pemulihan</h2><p style="color:#d2e2f8;font-size:13px;line-height:1.6">Ruang lama Anda masih aman. Buat kata sandi agar nanti bisa dipulihkan tanpa kode acak.</p><label style="display:block;margin:12px 0 6px">Kata sandi baru</label><input id="rfNewPass" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" style="width:100%;padding:13px;border-radius:10px;border:1px solid #d8b65d"><label style="display:block;margin:12px 0 6px">Ulangi kata sandi</label><input id="rfNewPass2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi" style="width:100%;padding:13px;border-radius:10px;border:1px solid #d8b65d"><div id="rfPassErr" style="color:#ffd58a;font-size:12px;margin-top:10px"></div><button id="rfSavePass" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:linear-gradient(#ffe49a,#efbd48);color:#12345c;font-weight:800">Simpan kata sandi</button></section></div>`);
+ const btn=document.getElementById('rfSavePass');
+ btn.onclick=async()=>{
+  const p=document.getElementById('rfNewPass').value,p2=document.getElementById('rfNewPass2').value,err=document.getElementById('rfPassErr');
+  if(p.length<8){err.textContent='Kata sandi minimal 8 karakter.';return}
+  if(p!==p2){err.textContent='Kedua kata sandi belum sama.';return}
+  btn.disabled=true;btn.textContent='Menyimpan...';
+  try{const key=await derivePasswordKey(p);await api('set_password',{password_key:key});accessCode=key;localStorage.setItem('rf_access_code',key);window.rfNeedsPasswordSetup=false;document.getElementById('rfPasswordSetup').remove();}
+  catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent='Simpan kata sandi'}
+ };
+}
+$('createSpace').onclick=async()=>{
+ const p=$('createPassword').value,p2=$('createPassword2').value;
+ if(p.length<8){$('authError').textContent='Kata sandi minimal 8 karakter.';return}
+ if(p!==p2){$('authError').textContent='Ulangi kata sandi belum sama.';return}
+ const btn=$('createSpace');btn.disabled=true;btn.textContent='Membuat ruang...';
+ try{
+  pendingCode=await derivePasswordKey(p);
+  await api('create',{password_key:pendingCode});
+  accessCode=pendingCode;
+  localStorage.setItem('rf_access_code',accessCode);
+  $('authError').textContent='Ruang berhasil dibuat. Memuat ulang tampilan...';
+  btn.textContent='Memuat...';
+  setTimeout(()=>window.location.reload(),350);
+  return;
+ }
+ catch(e){const m=String(e.message||'');$('authError').textContent=/sandi tersebut sudah digunakan|kata sandi ini sudah digunakan/i.test(m)?'Sandi ini sudah digunakan pengguna lain. Silakan buat sandi yang berbeda untuk ruang pribadi Anda.':m;pendingCode='';$('createPassword').value='';$('createPassword2').value='';}
+ finally{if(!localStorage.getItem('rf_access_code')){btn.disabled=false;btn.textContent='Buat ruang pribadi'}}
+};
+$('continueSpace').onclick=async()=>{if(!pendingCode)return;accessCode=pendingCode;localStorage.setItem('rf_access_code',accessCode);try{await enterApp()}catch(e){localStorage.removeItem('rf_access_code');accessCode='';showAuth(e.message)}};
+$('restoreSpace').onclick=async()=>{
+ const input=$('restoreCode').value.trim();if(!input){$('authError').textContent='Masukkan kata sandi pemulihan Anda.';return}
+ const btn=$('restoreSpace');btn.disabled=true;btn.textContent='Memulihkan...';
+ try{const old=/^[A-Za-z0-9_-]{32}$/.test(input);accessCode=old?input:await derivePasswordKey(input);await enterApp();localStorage.setItem('rf_access_code',accessCode)}
+ catch(e){accessCode='';$('authError').textContent='Kata sandi tidak cocok atau ruang tidak ditemukan.'}
+ finally{btn.disabled=false;btn.textContent='Pulihkan ruang saya'}
+};
+$('logout').onclick=()=>{accessCode='';tx=[];localStorage.removeItem('rf_access_code');showAuth('Ruang pribadi ditutup dari perangkat ini. Kode pemulihan tetap diperlukan untuk membukanya kembali.')};
+
+let voiceRecognition=null,voiceActive=false;
+ function parseSpokenAmount(s){
+  const original=String(s||'').toLowerCase().replace(/\u00a0/g,' ');
+  // Angka dengan pemisah ribuan: Rp100.000, 100,000, atau 1.250.000
+  const grouped=original.match(/(?:rp\s*)?(\d{1,3}(?:[.,]\d{3})+)(?!\d)/i);
+  if(grouped){
+   const n=Number(grouped[1].replace(/[.,]/g,''));
+   if(Number.isFinite(n)&&n>0)return n;
+  }
+  // Angka biasa yang diikuti satuan ribu/juta
+  const unit=original.match(/(?:rp\s*)?(\d+(?:[.,]\d+)?)\s*(ribu|rb|rban|juta|jt)\b/i);
+  if(unit){
+   const n=Number(unit[1].replace(/\./g,'').replace(',','.'));
+   const multiplier=/^(ribu|rb|rban)$/i.test(unit[2])?1000:1000000;
+   if(Number.isFinite(n)&&n>0)return Math.round(n*multiplier);
+  }
+  // Nominal angka biasa, termasuk setelah kata Rp
+  const numeric=original.match(/(?:rp\s*)?(\d{1,})\b/i);
+  if(numeric){const n=Number(numeric[1]);if(Number.isFinite(n)&&n>0)return n}
+  const words=original.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+  const digits={nol:0,satu:1,se:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9,sepuluh:10,sebelas:11,seratus:100,seribu:1000};
+  let total=0,current=0,found=false;
+  for(const word of words){
+   if(digits[word]!==undefined){current+=digits[word];found=true}
+   else if(word==='belas'){current=(current||1)+10;found=true}
+   else if(word==='puluh'){current=(current||1)*10;found=true}
+   else if(word==='ratus'){current=(current||1)*100;found=true}
+   else if(word==='ribu'){total+=(current||1)*1000;current=0;found=true}
+   else if(word==='juta'){total+=(current||1)*1000000;current=0;found=true}
+  }
+  return found?total+current:0;
+ }
+ function normalizeWords(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+ function learnedCategory(text){
+  const s=normalizeWords(text);
+  const explicit=userCats.slice().sort((a,b)=>b.length-a.length).find(c=>s.includes(normalizeWords(c)));
+  if(explicit)return explicit;
+  const tokens=s.split(' ').filter(w=>w.length>2&&!['saya','untuk','dengan','beli','membeli','bayar','membayar','pengeluaran','uang','sebesar','rupiah','ribu','juta','keluar'].includes(w));
+  if(!tokens.length)return '';
+  const scores={};
+  tx.forEach(t=>{
+   const c=String(t.cat||'').trim(),note=normalizeWords(t.note||'');
+   if(!c||!userCats.includes(c)||!note)return;
+   const oldTokens=[...new Set(note.split(' ').filter(w=>w.length>2))];
+   const overlap=tokens.filter(w=>oldTokens.includes(w)).length;
+   if(!overlap)return;
+   const similarity=overlap/Math.max(1,Math.min(tokens.length,oldTokens.length));
+   if(overlap>=2||similarity>=0.8)scores[c]=(scores[c]||0)+similarity;
+  });
+  const best=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
+  return best?best[0]:'';
+ }
+ function applyVoiceText(raw){
+  const amount=parseSpokenAmount(raw);if(amount>0)$('amt').value=Math.round(amount).toLocaleString('id-ID');
+  const note=raw.replace(/(saya\s+)?(mengeluarkan|menghabiskan|bayar|membayar|beli|membeli|pengeluaran|uang|sebesar|rp|rupiah|sebanyak|hari ini|tadi|untuk|sejumlah)/ig,' ').replace(/\b\d+([.,]\d+)?\s*(ribu|rb|juta|jt)?\b/ig,' ').replace(/\b(nol|satu|se|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|ratus|ribu|juta)\b/ig,' ').replace(/\s+/g,' ').trim();
+  cat=learnedCategory(raw)||learnedCategory(note);
+  $('picktext').textContent=cat||'Pilih kategori pengeluaran';$('lainWrap').hidden=true;$('noteWrap').hidden=false;
+  $('note2').value=note||raw;$('err').textContent='';
+ }
+ function setVoiceStatus(message){const el=$('heroToolStatus');if(el){el.textContent=message;el.hidden=false}}
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setVoiceStatus('Browser belum mendukung input suara. Coba Google Chrome terbaru.');return}
+ if(voiceActive){voiceRecognition.stop();return}
+ voiceRecognition=new SR();
+ voiceRecognition.lang='id-ID';voiceRecognition.interimResults=true;voiceRecognition.continuous=false;voiceActive=true;
+ setVoiceStatus('🎙 Silakan berbicara. Sebutkan nominal dan tujuan pengeluaran.');
+ voiceRecognition.onresult=e=>{
+  let finalText='',interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
+   else interim+=e.results[i][0].transcript;
+  }
+  if(finalText){applyVoiceText(finalText);setVoiceStatus('Ucapan dikenali: '+finalText+'. Periksa nominal dan kategori sebelum menyimpan.')}
+  else if(interim)setVoiceStatus('Mendengar: '+interim);
+ };
+ voiceRecognition.onerror=e=>{
+  const msg=e.error==='not-allowed'?'Akses mikrofon ditolak. Izinkan mikrofon di pengaturan browser.':e.error==='no-speech'?'Belum terdengar suara. Tekan ikon Voice lalu coba berbicara lagi.':'Suara belum berhasil dikenali. Silakan coba lagi.';
+  setVoiceStatus(msg);
+ };
+ voiceRecognition.onend=()=>{voiceActive=false;};
+ try{voiceRecognition.start()}
+ catch(e){voiceActive=false;setVoiceStatus('Mikrofon belum siap. Coba tekan ikon Voice lagi.')}
+}
+$('quickVoice').onclick=()=>startVoice();
+ 
+let receiptText='';
+function guessCategory(text){return learnedCategory(text)||''}
+function parseReceipt(text){
+ const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ const candidates=[];
+ for(const line of lines){
+  if(/total|jumlah|nominal|amount|dibayar|payment|berhasil| sukses/i.test(line)){
+   const matches=line.match(/(?:rp\s*)?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|(?:rp\s*)\d{4,}/ig)||[];
+   for(const m of matches){const n=Number(m.toLowerCase().replace(/rp/g,'').replace(/\s/g,'').replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(/,/g,''));if(n>0)candidates.push({n,line})}
+  }
+ }
+ if(!candidates.length){
+  const matches=text.match(/(?:rp\s*)?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?/ig)||[];
+  for(const m of matches){const n=Number(m.toLowerCase().replace(/rp/g,'').replace(/\s/g,'').replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(/,/g,''));if(n>0)candidates.push({n,line:m})}
+ }
+ const amount=candidates.sort((a,b)=>b.n-a.n)[0]?.n||0;
+ const dateMatch=text.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](20\d{2})\b/);
+ let date='';
+ if(dateMatch){date=dateMatch[3]+'-'+String(dateMatch[2]).padStart(2,'0')+'-'+String(dateMatch[1]).padStart(2,'0')}
+ const timeMatch=text.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/);
+ const merchant=lines.find(x=>/(merchant|kepada|penerima|nama toko|merchant name)/i.test(x))||lines.find(x=>x.length>4&&!/rp|total|tanggal|berhasil|transfer|qris|nominal/i.test(x))||'Pembayaran dari bukti transaksi';
+ return {amount,date,time:timeMatch?.[0]||'',merchant:merchant.slice(0,90),category:guessCategory(text),lines};
+}
+$('receiptFile').onchange=async function(){
+ const file=this.files?.[0];if(!file)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)){ $('receiptStatus').textContent='Format belum didukung. Gunakan JPG, PNG, atau WEBP.';this.value='';return}
+ if(file.size>10*1024*1024){$('receiptStatus').textContent='Ukuran maksimal bukti adalah 10 MB.';this.value='';return}
+ $('receiptImage').src=URL.createObjectURL(file);$('receiptPreview').hidden=false;$('receiptResult').hidden=true;
+ $('receiptStatus').textContent='Sedang membaca bukti transaksi... jangan tutup halaman.';
+ try{
+  if(!window.Tesseract)throw new Error('Mesin pembaca belum termuat. Periksa koneksi internet dan coba lagi.');
+  const result=await Tesseract.recognize(file,'ind+eng',{logger:m=>{if(m.status==='recognizing text')$('receiptStatus').textContent='Membaca bukti: '+Math.round((m.progress||0)*100)+'%'}});
+  receiptText=result.data.text||'';const parsed=parseReceipt(receiptText);
+  if(parsed.amount){$('amt').value=Math.round(parsed.amount).toLocaleString('id-ID')}
+  if(parsed.date){$('date').value=parsed.date;manual=true;$('dtWrap').hidden=false;$('dtToggle').textContent='Gunakan otomatis';$('autoTxt').textContent='Tanggal dari bukti transaksi'}
+  if(parsed.time){$('time').value=parsed.time}
+  cat=parsed.category||'';$('picktext').textContent=cat||'Pilih kategori pengeluaran';
+  $('lainWrap').hidden=true;$('noteWrap').hidden=false;$('note2').value=parsed.merchant;
+  $('receiptExtract').textContent='Nominal terdeteksi: '+(parsed.amount?money(parsed.amount):'Belum terbaca')+'\nTanggal: '+(parsed.date||'Tidak terdeteksi')+'\nWaktu: '+(parsed.time||'Tidak terdeteksi')+'\nKategori perkiraan: '+parsed.category+'\nMerchant/keterangan: '+parsed.merchant;
+  $('receiptResult').hidden=false;
+  $('receiptStatus').textContent=parsed.amount?'Pembacaan selesai. Periksa nominal, tanggal, dan kategori sebelum menyimpan.':'Teks berhasil dibaca, tetapi nominal belum dikenali. Silakan isi nominal secara manual.';
+  $('err').textContent='';
+ }catch(e){$('receiptStatus').textContent='Gagal membaca bukti: '+e.message}
+};
+$('clearReceipt').onclick=()=>{$('receiptFile').value='';$('receiptImage').removeAttribute('src');$('receiptPreview').hidden=true;$('receiptResult').hidden=true;$('receiptStatus').textContent='Bukti dihapus. Anda bisa memilih gambar lain.';receiptText=''};
+$('date').value=dateStr(new Date());$('time').value=nowTime();tick();setInterval(tick,30000);
+$('dtToggle').onclick=function(){manual=!manual;$('dtWrap').hidden=!manual;if(manual){$('date').value=dateStr(new Date());$('time').value=nowTime();$('autoTxt').textContent='Tanggal & waktu manual';this.textContent='Gunakan otomatis'}else{this.textContent='Atur tanggal & waktu';tick()}};
+function categoryFrequency(){
+ const counts={};tx.forEach(t=>{const c=String(t.cat||'').trim();if(c)counts[c]=(counts[c]||0)+1});
+ return Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+}
+function renderCategoryOptions(){
+ const frequent=categoryFrequency().filter(c=>userCats.includes(c));
+ const ordered=[...frequent,...userCats.filter(c=>!frequent.includes(c))];
+ $('cats').innerHTML=
+  (frequent.length?'<div class="category-hint">Sering digunakan</div>':'<div class="category-hint">Pilih dari daftar kategori atau tambahkan kategori buatan sendiri.</div>')+
+  ordered.map(c=>'<button type="button" aria-pressed="'+String(c===cat)+'" data-c="'+esc(c)+'">'+esc(c)+(frequent.includes(c)?'<small> · '+tx.filter(t=>t.cat===c).length+'x</small>':'')+'</button>').join('')+
+  '<div class="category-add"><input id="newCategoryInput" class="field" maxlength="32" placeholder="Nama kategori baru"><button type="button" data-add-category>+ Tambah</button></div>';
+}
+function addCategory(name){
+ const value=String(name||'').trim().replace(/\s+/g,' ');
+ if(!value)return false;
+ if(userCats.some(c=>c.toLowerCase()===value.toLowerCase())){toast('Kategori tersebut sudah ada');return false}
+ userCats.push(value);store('rf_categories',userCats);renderCategoryOptions();cat=value;$('picktext').textContent=value;closeCats();$('err').textContent='';toast('Kategori "'+value+'" ditambahkan');return true;
+}
+function closeCats(){$('cats').hidden=true;$('pick').setAttribute('aria-expanded','false')}
+renderCategoryOptions();
+$('pick').onclick=function(){const open=$('cats').hidden;if(open)renderCategoryOptions();$('cats').hidden=!open;this.setAttribute('aria-expanded',String(open))};
+$('cats').onclick=e=>{
+ const add=e.target.closest('[data-add-category]');
+ if(add){addCategory($('newCategoryInput')?.value);return}
+ const b=e.target.closest('button[data-c]');if(!b)return;
+ cat=b.dataset.c;$('picktext').textContent=cat;closeCats();$('err').textContent='';
+};
+document.addEventListener('click',e=>{if($('cats')&&!$('cats').contains(e.target)&&!$('pick').contains(e.target))closeCats()});
+$('amt').oninput=function(){const digits=this.value.replace(/[^0-9]/g,'');this.value=digits?Number(digits).toLocaleString('id-ID'):''};
+function renderChips(){$('chips').innerHTML=saved.map((s,i)=>'<button type="button" data-i="'+i+'" style="margin:7px 5px 0 0;padding:6px 9px;border:1px solid #514735;border-radius:7px;background:#24211b;color:#d8cbb2;font-size:10px;cursor:pointer">'+esc(s)+'</button>').join('')}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)$('note').value=saved[Number(b.dataset.i)]};
+$('save').onclick=async()=>{const amt=num($('amt').value.replace(/[^0-9]/g,''));if(!amt){$('err').textContent='Masukkan nominal yang valid terlebih dahulu.';return}if(!cat){$('err').textContent='Pilih atau tambahkan kategori terlebih dahulu.';$('cats').hidden=false;renderCategoryOptions();return}
+let note=$('note2').value.trim();
+const date=manual&&$('date').value?$('date').value:dateStr(new Date()),time=manual&&$('time').value?$('time').value:nowTime();
+$('save').disabled=true;try{await api('add',{amount:amt,category:cat,note,transaction_date:date,transaction_time:time});await loadCloud();$('amt').value='';$('note').value='';$('note2').value='';$('receiptFile').value='';$('receiptImage').removeAttribute('src');$('receiptPreview').hidden=true;$('receiptResult').hidden=true;$('receiptStatus').textContent='';receiptText='';cat=null;$('picktext').textContent='Pilih kategori pengeluaran';$('lainWrap').hidden=true;$('noteWrap').hidden=false;if(manual){manual=false;$('dtWrap').hidden=true;$('dtToggle').textContent='Atur tanggal & waktu'}tick();$('err').textContent='';render();toast('Pengeluaran berhasil disimpan · '+money(amt))}catch(e){$('err').textContent='Gagal menyimpan: '+e.message}finally{$('save').disabled=false}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.r;render()}};
+$('list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;try{await api('delete',{id:b.dataset.id});await loadCloud()}catch(e){toast('Gagal menghapus transaksi: '+e.message);return}render();toast('Transaksi berhasil dihapus')};
+function weekStart(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return dateStr(d)}
+function inRange(d){const today=dateStr(new Date());if(range==='day')return d===today;if(range==='week')return d>=weekStart()&&d<=today;return String(d||'').slice(0,7)===today.slice(0,7)}
+function render(){[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===range)));const rows=tx.filter(t=>inRange(t.date)),sum=rows.reduce((a,t)=>a+num(t.amt),0);$('total').textContent=money(sum);$('count').textContent=rows.length+' transaksi tercatat';const by={};rows.forEach(t=>{const k=String(t.cat||'Lainnya');if(!by[k])by[k]={amount:0,count:0,notes:[]};by[k].amount+=num(t.amt);by[k].count++;if(t.note&&String(t.note).trim())by[k].notes.push(String(t.note).trim())});const keys=Object.keys(by).sort((a,b)=>by[b].amount-by[a].amount);$('bars').innerHTML=keys.length?keys.map(k=>{const p=sum>0?Math.min(100,by[k].amount/sum*100):0;const unique=[...new Set(by[k].notes)];const detail=unique.length?unique.slice(0,3).map(esc).join(' · ')+(unique.length>3?' · +'+(unique.length-3)+' lainnya':''):'Belum ada keterangan';return '<div class="summary-category"><div class="barhead"><span>'+esc(k)+' <small>('+by[k].count+' transaksi)</small></span><span>'+money(by[k].amount)+' · '+p.toFixed(0)+'%</span></div><div class="track"><i style="width:'+p+'%"></i></div><div class="summary-notes">'+detail+'</div></div>'}).join(''):'<div class="empty">Belum ada pengeluaran pada periode ini.</div>';
+const all=tx.slice().sort((a,b)=>(String(b.date||'')+String(b.time||'')).localeCompare(String(a.date||'')+String(a.time||'')));$('histCount').textContent=tx.length+' catatan';$('list').innerHTML=all.length?all.map(t=>{let shown=t.date||'';try{if(/^\d{4}-\d{2}-\d{2}$/.test(shown))shown=new Date(shown+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}catch(e){}return '<div class="tx"><div class="txicon">↗</div><div class="txmain"><b>'+esc(t.cat)+'</b><small>'+shown+(t.time?' · '+esc(t.time):'')+(t.note?' · '+esc(t.note):'')+'</small></div><div class="txamount">'+money(t.amt)+'</div><button class="del" data-id="'+esc(t.id)+'" aria-label="Hapus transaksi">×</button></div>'}).join(''):'<div class="empty">Belum ada transaksi. Tambahkan pengeluaran pertamamu.</div>'}
+function exportRows(){return tx.slice().sort((a,b)=>(String(a.date)+String(a.time)).localeCompare(String(b.date)+String(b.time))).map(t=>({'Tanggal':t.date,'Waktu':t.time,'Kategori':t.cat,'Keterangan':t.note,'Pengeluaran (Rp)':Number(t.amt)}))}
+$('exportXlsx').onclick=()=>{if(!tx.length){toast('Belum ada riwayat untuk diunduh');return}const ws=XLSX.utils.json_to_sheet(exportRows());ws['!cols']=[{wch:14},{wch:10},{wch:22},{wch:34},{wch:20}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Riwayat');XLSX.writeFile(wb,'Riwayat_Pengeluaran.xlsx')};
+$('exportPdf').onclick=()=>{if(!tx.length){toast('Belum ada riwayat untuk diunduh');return}const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape'});doc.setFontSize(18);doc.text('RUANG FINANSIAL',14,16);doc.setFontSize(10);doc.text('Laporan Riwayat Pengeluaran',14,23);doc.text('Pemilik: Ruang pribadi',14,30);doc.text('Total pengeluaran: '+money(tx.reduce((s,t)=>s+num(t.amt),0)),14,37);doc.autoTable({startY:44,head:[['Tanggal','Waktu','Kategori','Keterangan','Pengeluaran (Rp)']],body:exportRows().map(r=>[r.Tanggal,r.Waktu,r.Kategori,r.Keterangan,r['Pengeluaran (Rp)'].toLocaleString('id-ID')]),styles:{fontSize:8},headStyles:{fillColor:[44,39,29]}});doc.save('Riwayat_Pengeluaran.pdf')};
+(async()=>{if(accessCode){try{await enterApp()}catch(e){localStorage.removeItem('rf_access_code');accessCode='';showAuth('Kode tersimpan tidak dapat digunakan: '+e.message)}}else showAuth()})();
+
+
+})();
+</script><script>
+(()=>{const b=document.getElementById('historyToggle'),p=document.getElementById('historyPanel'),c=document.getElementById('historyChevron');if(!b||!p)return;b.addEventListener('click',()=>{const open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',String(open));c.textContent=open?'－':'＋';if(open)setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),60)});})();
+</script><script id="hero-tool-actions">
+(()=>{const $=id=>document.getElementById(id);const status=$('heroToolStatus');const show=t=>{if(!status)return;status.textContent=t;status.hidden=!t};
+$('quickScan')?.addEventListener('click',()=>{$('receiptFile')?.click();show('Pilih foto bukti transaksi untuk mulai scan.')});
+$('quickVoice')?.addEventListener('click',()=>{const panel=$('voiceCard');if(!panel)return;panel.classList.toggle('quick-open');const opened=panel.classList.contains('quick-open');if(opened){panel.scrollIntoView({behavior:'smooth',block:'center'});show('Panel Voice terbuka. Tekan Mulai berbicara untuk merekam.')}else show('Panel Voice disembunyikan.')});
+$('quickSummary')?.addEventListener('click',()=>{const s=$('summaryPanel');if(!s)return;s.hidden=!s.hidden;$('quickSummary')?.setAttribute('aria-expanded',String(!s.hidden));if(!s.hidden){s.scrollIntoView({behavior:'smooth',block:'start'});show('Ringkasan pengeluaran ditampilkan.')}else show('Ringkasan pengeluaran disembunyikan.')});
+const watch=(id)=>{const el=$(id);if(!el||!window.MutationObserver)return;new MutationObserver(()=>{const t=(el.textContent||'').trim();if(t)show(t)}).observe(el,{childList:true,subtree:true,characterData:true,attributes:true})};
+watch('voiceStatus');watch('receiptStatus');watch('receiptExtract');
+$('receiptFile')?.addEventListener('change',()=>{if($('receiptFile').files?.length)show('Bukti dipilih. Sedang menyiapkan pembacaan...')});
+})();
+</script><script id="gmail-livin-private-ui">
+(()=> {
+ const SUPABASE_URL="https://pjuabciyppgsmkennozs.supabase.co";
+ const SUPABASE_KEY="sb_publishable_kMq-7HwF9n0BVPxxQdLh_w_4YCGj-E2";
+ const ENDPOINT=SUPABASE_URL+"/functions/v1/gmail-livin";
+ const $=id=>document.getElementById(id);
+ const panel=$("gmailPanel"), quick=$("gmailQuick");
+ if(!panel||!quick)return;
+ const msg=(s)=>$("gmailMessage").textContent=s;
+ const call=async(action)=>{
+  const access_code=localStorage.getItem("rf_access_code")||"";
+  if(!access_code)throw new Error("Ruang pribadi belum terbuka. Masuk kembali terlebih dahulu.");
+  const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action,access_code})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||"Permintaan Gmail gagal.");return d;
+ };
+ const status=async()=>{
+  try{
+   const d=await call("status");
+   $("gmailState").textContent=d.connected?"Terhubung: "+d.gmail_address+(d.last_sync_at?" · Sinkron terakhir "+new Date(d.last_sync_at).toLocaleString("id-ID"):" · Belum pernah disinkronkan"):"Belum ada akun Gmail yang terhubung.";
+   $("gmailConnect").hidden=!!d.connected;$("gmailSync").hidden=!d.connected;$("gmailDisconnect").hidden=!d.connected;
+   $("gmailBadge").textContent=d.connected?"TERHUBUNG":"PRIBADI";
+  }catch(e){$("gmailState").textContent="Koneksi belum siap: "+e.message}
+ };
+ quick.addEventListener("click",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"center"});status()}});
+ $("gmailConnect").addEventListener("click",async()=>{
+  const b=$("gmailConnect");b.disabled=true;msg("Menyiapkan koneksi Google…");
+  try{const d=await call("connect");location.href=d.auth_url}catch(e){msg(e.message);b.disabled=false}
+ });
+ $("gmailSync").addEventListener("click",async()=>{
+  const b=$("gmailSync");b.disabled=true;msg("Memeriksa email notifikasi Livin’…");
+  try{const d=await call("sync");msg("Selesai. "+d.added+" transaksi baru ditambahkan; "+d.skipped+" email dilewati.");await status();setTimeout(()=>location.reload(),1200)}
+  catch(e){msg(e.message)}finally{b.disabled=false}
+ });
+ $("gmailDisconnect").addEventListener("click",async()=>{
+  if(!confirm("Putuskan koneksi Gmail? Token akses akan dicabut dan dihapus dari Ruang Finansial."))return;
+  try{await call("disconnect");msg("Koneksi Gmail sudah diputus.");await status()}catch(e){msg(e.message)}
+ });
+ const params=new URLSearchParams(location.search);
+ if(params.has("gmail")){panel.hidden=false;const v=params.get("gmail");msg(v==="connected"?"Gmail berhasil dihubungkan. Periksa status lalu lakukan sinkronisasi pertama.":"Proses Google OAuth: "+v);history.replaceState({},document.title,location.pathname);status()}
+ const app=$("app");
+ if(app&&!app.hidden)status();
+ if(app&&window.MutationObserver)new MutationObserver(()=>{if(!app.hidden)status()}).observe(app,{attributes:true,attributeFilter:["hidden"]});
+})();
+</script></body></html>

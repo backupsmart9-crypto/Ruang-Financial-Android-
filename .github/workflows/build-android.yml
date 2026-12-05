@@ -22,8 +22,6 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Add Gmail notification listener
-        run: python3 scripts/patch-android-notifications.py
       - name: Generate premium app icon
         run: |
           sudo apt-get update

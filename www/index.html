@@ -864,10 +864,19 @@ $('receiptFile')?.addEventListener('change',()=>{if($('receiptFile').files?.leng
  const msg=s=>{const el=$("gmailMessage");if(el)el.textContent=s};
  quick.addEventListener("click",()=>{panel.hidden=!panel.hidden;if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"center"})});
  $("macroGenerate").addEventListener("click",async()=>{
-  const btn=$("macroGenerate");btn.disabled=true;msg("Membuat token perangkat yang aman…");
-  try{const result=await window.rfCreateMacroToken();$("macroToken").value=result.token;$("macroTokenWrap").hidden=false;$("macroCopy").hidden=false;msg("Token berhasil dibuat. Simpan token ini di MacroDroid pada HP-mu.");}
-  catch(e){msg("Tidak berhasil membuat token: "+e.message)}
-  finally{btn.disabled=false}
+  const btn=$("macroGenerate");btn.disabled=true;msg("Menghubungkan ke server dan membuat token aman…");
+  try{
+   if(!accessCode||accessCode.length<30)throw new Error("Sesi ruang pribadi tidak ditemukan. Keluar lalu masuk kembali.");
+   const {data,error}=await db.functions.invoke("personal-space",{body:{action:"create_macro_token",access_code:accessCode}});
+   if(error)throw error;
+   if(!data||data.error)throw new Error(data?.error||"Server tidak mengembalikan token.");
+   if(!data.token)throw new Error("Server merespons, tetapi token tidak diterima. Coba muat ulang aplikasi.");
+   $("macroToken").value=data.token;$("macroTokenWrap").hidden=false;$("macroCopy").hidden=false;
+   msg("Token berhasil dibuat. Simpan token ini di MacroDroid pada HP-mu.");
+  }catch(e){
+   const detail=e?.context?.status?(" (HTTP "+e.context.status+")"):"";
+   msg("Gagal membuat token"+detail+": "+(e?.message||"Koneksi ke server gagal.")+". Muat ulang halaman dan coba lagi.");
+  }finally{btn.disabled=false}
  });
  $("macroCopy").addEventListener("click",async()=>{
   const value=$("macroToken").value;

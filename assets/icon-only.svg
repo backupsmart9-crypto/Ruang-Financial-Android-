@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07152f"/><stop offset=".55" stop-color="#102b59"/><stop offset="1" stop-color="#030914"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".38" stop-color="#e8b94f"/><stop offset="1" stop-color="#a86a16"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+<circle cx="800" cy="190" r="180" fill="#244a83" opacity=".24"/>
+<circle cx="190" cy="820" r="240" fill="#081127" opacity=".5"/>
+<path d="M160 760 C300 900 650 925 860 720" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+<rect x="228" y="278" width="580" height="470" rx="82" fill="#000" opacity=".32" filter="url(#shadow)"/>
+<path d="M246 365 Q246 290 324 290 H700 Q778 290 778 368 V704 Q778 778 704 778 H320 Q246 778 246 704Z" fill="#132b54" stroke="url(#gold)" stroke-width="20"/>
+<path d="M246 424 H780" stroke="#d9a63d" stroke-width="18"/>
+<path d="M630 290 V245 Q630 205 590 205 H372 Q330 205 330 247 V290" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+<rect x="625" y="475" width="190" height="140" rx="42" fill="#0a1935" stroke="url(#gold)" stroke-width="16"/>
+<circle cx="704" cy="545" r="30" fill="url(#gold)"/>
+<path d="M350 630 V560 M450 630 V510 M550 630 V450" stroke="url(#gold)" stroke-width="40" stroke-linecap="round"/>
+<path d="M330 490 Q430 410 535 400 L505 365 M535 400 L500 430" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="245" cy="690" r="115" fill="url(#gold)" stroke="#ffe8a0" stroke-width="12"/>
+<circle cx="245" cy="690" r="90" fill="#bd7d1d" stroke="#fff0b5" stroke-width="7"/>
+<text x="245" y="725" text-anchor="middle" font-family="Arial,sans-serif" font-size="90" font-weight="bold" fill="#fff0b5">Rp</text>
+<path d="M170 190 l16 42 42 16 -42 16 -16 42 -16 -42 -42 -16 42 -16z" fill="#ffdb79"/>
+<path d="M850 690 l12 31 31 12 -31 12 -12 31 -12 -31 -31 -12 31 -12z" fill="#ffdb79"/>
+</svg>
